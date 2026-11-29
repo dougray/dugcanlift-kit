@@ -11,11 +11,9 @@ final class WriteGateTests: XCTestCase {
         return try StreetStore(fileURL: url)
     }
 
-    private func session() -> URLSession {
-        let c = URLSessionConfiguration.ephemeral
-        c.protocolClasses = [StubProtocol.self]
-        return URLSession(configuration: c)
-    }
+    private lazy var stub = Stub(self)
+
+    private func session() -> URLSession { stub.session() }
 
     private let plan = StreetAreaPlan(latitude: 39.7392, longitude: -104.9903, detailKm: 10)
     private static let good = "https://tiles.openfreemap.org/planet/v1/{z}/{x}/{y}.pbf"
@@ -71,7 +69,7 @@ final class WriteGateTests: XCTestCase {
 
     func testADownloadHoldsTheGateThroughout() async throws {
         let store = try makeStore()
-        StubProtocol.reset { req in req.url!.path == "/planet" ? (200, self.tileJSON) : (200, Data([1])) }
+        stub.reset { req in req.url!.path == "/planet" ? (200, self.tileJSON) : (200, Data([1])) }
         let (seen, _) = record(store)
         let lock = NSLock()
         var openDuringProgress = false
@@ -85,7 +83,7 @@ final class WriteGateTests: XCTestCase {
 
     func testAFailedDownloadReleasesTheGate() async throws {
         let store = try makeStore()
-        StubProtocol.reset { _ in (500, Data()) }
+        stub.reset { _ in (500, Data()) }
         do {
             _ = try await MapDownload(store: store, session: session()).download(plan, name: "A") { _, _ in }
             XCTFail("expected a failure")
@@ -95,7 +93,7 @@ final class WriteGateTests: XCTestCase {
 
     func testACancelledDownloadReleasesTheGate() async throws {
         let store = try makeStore()
-        StubProtocol.reset { req in
+        stub.reset { req in
             if req.url!.path == "/planet" { return (200, self.tileJSON) }
             Thread.sleep(forTimeInterval: 0.05)
             return (200, Data([1]))

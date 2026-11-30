@@ -2,7 +2,7 @@
 // compare it with the .sha256 beside it, and write that file only from a clean
 // run. The other repos pin their copies to the same .sha256.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 
 export function readFixture(curated) {
@@ -16,7 +16,14 @@ export function readFixture(curated) {
 export function checkAndReport({ path, bytes, errors, writeChecksum, curated }) {
   const checksumPath = path.replace(/\.json$/, ".sha256");
   const actual = createHash("sha256").update(bytes).digest("hex");
-  const expected = existsSync(checksumPath) ? readFileSync(checksumPath, "utf8").trim() : null;
+  // One read, no exists-check first: a check and a read are two looks at a file
+  // that can change between them.
+  let expected = null;
+  try {
+    expected = readFileSync(checksumPath, "utf8").trim();
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+  }
   if (!writeChecksum) {
     if (expected === null) {
       if (curated) errors.push(`checksum: no ${basename(checksumPath)} beside the file (write one with --write-checksum)`);

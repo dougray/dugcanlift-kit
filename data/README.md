@@ -13,6 +13,7 @@ the values the spec left to the builder are in its plan,
 |---|---|
 | `dough-cases.json` | The Dough tool's style table, yeast types, fermentations, step wording, and the cases with every shown string. |
 | `recipe-text-cases.json` | A recipe's Share/Print text. |
+| `plan-day-totals-cases.json` | A planned day's calorie and macro lines in Cook → Plan (spec `2026-11-30-plan-day-totals-design.md`): sums of the meals that have nutrition, half-up once, no grouping, "from N of M meals" when some lack it. Reference `plan-day-totals-reference.mjs`. |
 | `shopping-text-cases.json` | The shopping list's Share/Print text, with aisles given rather than matched. |
 | `*.sha256` | The checksum of each, written by its validator with `--write-checksum`, never by hand. |
 | `dough-reference.mjs`, `cook-text-reference.mjs` | The rules in plain JavaScript. No app imports them; the validators refuse a fixture they disagree with. |

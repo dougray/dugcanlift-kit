@@ -77,6 +77,15 @@ jobs:
       - name: Validate ingredient-lines.json
         run: node data/validate-ingredient-lines.mjs
 
+      # The Dough tool's table and cases, and the recipe and shopping-list
+      # Share/Print texts: the fixtures every build's port is tested against,
+      # checked against the reference rules and the checksums the other repos pin.
+      - name: Validate dough and Cook text fixtures
+        run: |
+          node data/validate-dough-cases.mjs
+          node data/validate-text-cases.mjs
+          node --test data/dough-reference.test.mjs
+
       # recipes.json is derived from LiftReference's recipes.db for the builds
       # that cannot open SQLite; a rebuilt database without a re-export fails here.
       - name: recipes.json matches recipes.db

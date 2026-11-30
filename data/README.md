@@ -1,3 +1,39 @@
+# Shared data
+
+## Cook fixtures: dough and Share/Print text
+
+Three case tables every Cook build is tested against: the Swift and Kotlin kits,
+and LIFT web's and Coach web's ports. Each repo carries a byte-for-byte copy,
+pinned by the `.sha256` beside it, as `ingredient-lines.json` is. Spec: LIFT
+superproject `docs/superpowers/specs/2026-11-13-dough-and-shopping-list-design.md`;
+the values the spec left to the builder are in its plan,
+`docs/superpowers/plans/2026-11-29-dough-and-shopping-list.md`.
+
+| File | What it is |
+|---|---|
+| `dough-cases.json` | The Dough tool's style table, yeast types, fermentations, step wording, and the cases with every shown string. |
+| `recipe-text-cases.json` | A recipe's Share/Print text. |
+| `shopping-text-cases.json` | The shopping list's Share/Print text, with aisles given rather than matched. |
+| `*.sha256` | The checksum of each, written by its validator with `--write-checksum`, never by hand. |
+| `dough-reference.mjs`, `cook-text-reference.mjs` | The rules in plain JavaScript. No app imports them; the validators refuse a fixture they disagree with. |
+| `validate-dough-cases.mjs`, `validate-text-cases.mjs` | Shape, rules and checksum checks, run in CI. |
+
+**The rules the ports must follow** (the fixtures pin each one):
+
+- Flour is `T / (1 + (hydration + salt + oil + sugar + yeast) / 100)` with `T` =
+  pieces x piece grams; every other row is flour x its percent / 100. Yeast's
+  percent is `(style yeast x type factor) x fermentation factor`, multiplied in
+  that order. Edited percents replace all five, yeast included.
+- Rows are flour, water, salt, yeast, then olive oil and sugar only above 0.
+- Rounding is half away from zero on the value's shortest decimal string,
+  once, last: grams to 1 g (yeast 0.1 g), ounces to 0.01 oz ("<0.01 oz" for a
+  non-zero amount that rounds to 0), percents to one decimal (yeast two),
+  trailing zeros dropped, digits grouped with "," in every locale.
+- Saved recipe lines are grams with no grouping, and a row that rounds to 0 is
+  left out rather than saved as "0 g water".
+- Shopping amounts use `ShoppingAmountFormat` (two decimals, a count bare, units
+  sorted, " + " between). No text has a trailing newline.
+
 # Road Food data
 
 | File | What it is |

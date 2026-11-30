@@ -78,6 +78,15 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 
 ## Changelog
 
+### 1.19.0 — dough, Cook Share/Print text, shopping-list helpers
+
+Additive: new types, and no existing signature or `@Model` field changes. Each is checked against a hand-written fixture in `data/` (rules in `data/README.md` "Cook fixtures"), the same files the Android kit and the web ports are checked against.
+
+- **`Dough.swift`**: `DoughStyles` (the style table, diameters, step words, `style(id:)`, `suggestedPieceGrams`, nil for a style with no diameter), `DoughStyle`, `DoughYeastType`, `DoughFermentation` (raw values are the fixture ids), `DoughUnit`, `DoughPercents`, `DoughInput`, `DoughRow` and `DoughFormula`: baker's percentages from the total dough weight, every string the Dough tool shows, shares or saves. A NaN, infinite or negative percent reads as 0. Rounding is half away from zero on the shortest decimal string, once, last; digits are grouped with "," in every locale; saved lines are grams with no grouping, for `IngredientParser` to read back.
+- **`CookText.swift`**: `RecipeText` and `ShoppingListText`, a recipe's and a shopping list's Share/Print text.
+- **`ShoppingAmountFormat`** (in `CookFormat.swift`), moved from LIFT iPhone unchanged: the one shopping amount formatter, so Coach iPhone's list stops printing `%g` amounts ("416.67 g", not "416.667 g").
+- **`ShoppingList.build(recipe:servings:)`** and **`ShoppingList.addedItemText`**, for "Add ingredients to the list". `build(from:recipes:)` and the new overload share one aggregate, so the two cannot disagree; existing callers get identical output.
+
 ### 1.17.0 — one answer for every line
 
 `IngredientParser` now reads every line the way the Android kit, Coach web and LIFT web do, and all four are checked against one case table, `data/ingredient-lines.json`, written by hand from the rules in `data/README.md` and pinned in the other three repos by `ingredient-lines.sha256`. The rules decided here:

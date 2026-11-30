@@ -351,13 +351,38 @@ public enum ShoppingList {
     /// half the ingredients.
     public static func build(from meals: [PlannedMeal],
                       recipes: [UUID: Recipe]) -> [ShoppingListLine] {
+        aggregate(meals.compactMap { meal in
+            recipes[meal.recipeID].map { (recipe: $0, servings: meal.servings) }
+        })
+    }
+
+    /// One recipe at a number of servings: what "Add ingredients to the list"
+    /// adds. The same aggregate as the plan's list, so a recipe added at two
+    /// servings gives exactly the lines a meal planned at two servings does.
+    public static func build(recipe: Recipe, servings: Double) -> [ShoppingListLine] {
+        aggregate([(recipe: recipe, servings: servings)])
+    }
+
+    /// The text an added item is stored as: "Chicken thigh, 600 g". A line
+    /// with no amounts is its name alone, which for a line that never parsed
+    /// is the raw text as written. Unparsed text under a parsed name follows
+    /// the amounts, joined with " + ", as `ShoppingListText` prints it, so
+    /// nothing the recipe said is dropped.
+    public static func addedItemText(_ line: ShoppingListLine) -> String {
+        guard !line.amounts.isEmpty else { return line.displayName }
+        let parts = [ShoppingAmountFormat.label(line.amounts)] + line.unparsed
+        return "\(line.displayName), \(parts.joined(separator: " + "))"
+    }
+
+    /// Both lists come through here, so they cannot disagree on scaling,
+    /// keys, which spelling names a line, or what counts as unparsed.
+    private static func aggregate(_ portions: [(recipe: Recipe, servings: Double)]) -> [ShoppingListLine] {
         var amounts: [String: [String: Double]] = [:]
         var names: [String: String] = [:]
         var unparsed: [String: [String]] = [:]
 
-        for meal in meals {
-            guard let recipe = recipes[meal.recipeID] else { continue }
-            let factor = meal.servings / max(recipe.servings, 0.0001)
+        for (recipe, servings) in portions {
+            let factor = servings / max(recipe.servings, 0.0001)
 
             for ingredient in recipe.ingredients ?? [] where !ingredient.isOptional {
                 let name = ingredient.item ?? ingredient.rawText

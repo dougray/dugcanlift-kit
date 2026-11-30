@@ -368,11 +368,14 @@ public enum ShoppingList {
     /// The text an added item is stored as: "Chicken thigh, 600 g". A line
     /// with no amounts is its name alone, which for a line that never parsed
     /// is the raw text as written. Unparsed text under a parsed name follows
-    /// the amounts, joined with " + ", as `ShoppingListText` prints it, so
-    /// nothing the recipe said is dropped.
+    /// the amounts, joined with " + ", exactly as `ShoppingListText` prints
+    /// it: unparsed text that only repeats the name is left out there and
+    /// here, so the list and an added line never read differently.
     public static func addedItemText(_ line: ShoppingListLine) -> String {
         guard !line.amounts.isEmpty else { return line.displayName }
-        let parts = [ShoppingAmountFormat.label(line.amounts)] + line.unparsed
+        let name = ShoppingListText.folded(line.displayName)
+        let parts = [ShoppingAmountFormat.label(line.amounts)]
+            + line.unparsed.filter { ShoppingListText.folded($0) != name }
         return "\(line.displayName), \(parts.joined(separator: " + "))"
     }
 

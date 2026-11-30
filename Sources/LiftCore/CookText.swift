@@ -106,8 +106,9 @@ public enum ShoppingListText {
         return out.joined(separator: "\n")
     }
 
-    /// The reference's `t.trim().toLowerCase()`.
-    private static func folded(_ text: String) -> String {
+    /// The reference's `t.trim().toLowerCase()`. Internal so
+    /// `ShoppingList.addedItemText` drops the same repeats the list does.
+    static func folded(_ text: String) -> String {
         text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 }

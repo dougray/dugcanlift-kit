@@ -169,8 +169,10 @@ public final class RecipeIngredient {
         // "2 <sentinel> eggs". It contains a NUL, so printing it looks like a
         // stray "count" rather than anything obviously wrong.
         // `CookFormat.amountsLabel` drops it the same way for the shopping
-        // list; this is the same rule for a single line.
-        let printedUnit = unit == IngredientParser.countUnit ? nil : unit
+        // list; this is the same rule for a single line. A count read back
+        // from a store is "" (see `IngredientParser.isCount`), and printing
+        // that would give "2  lemons".
+        let printedUnit = IngredientParser.isCount(unit) ? nil : unit
         // A digit run too long for a Double parses to infinity; the person's
         // own words are better than "inf g oats".
         if let qty, !qty.isFinite { return rawText }
@@ -391,7 +393,10 @@ public enum ShoppingList {
                 names[key] = names[key] ?? name
 
                 if let qty = ingredient.qty, let unit = ingredient.unit {
-                    amounts[key, default: [:]][unit, default: 0] += qty * factor
+                    // A stored count reads back as "": one key for both, so a
+                    // saved "2 lemons" and a fresh "3 lemons" are one line of 5.
+                    let bucket = IngredientParser.isCount(unit) ? IngredientParser.countUnit : unit
+                    amounts[key, default: [:]][bucket, default: 0] += qty * factor
                 } else {
                     unparsed[key, default: []].append(ingredient.rawText)
                 }

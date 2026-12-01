@@ -8,7 +8,8 @@ import Foundation
 ///
 /// - Blank steps are dropped; Back and Next stop at the ends (no wrap).
 /// - Servings step by 1 with a floor of 1, starting at the recipe's own
-///   servings; a recipe whose servings is 0 or missing scales as 1.
+///   servings; a recipe whose servings is 0, missing, or `Recipe`'s 0.0001
+///   stand-in for blank (anything below 0.001) scales as 1.
 /// - A parsed line reads its quantity times `servings / recipe servings`, its
 ///   unit (the count unit dropped) and its item ("1 eggs": the parser's words,
 ///   scaled, never re-pluralized); an unparsed line is its raw text.
@@ -16,6 +17,11 @@ import Foundation
 public struct CookMode: Equatable, Sendable {
 
     public static let noSteps = "This recipe has no steps yet."
+
+    /// A recipe's servings below this is "not set", read as 1. `Recipe.init`
+    /// stores a blank or 0 as 0.0001 (so `ShoppingList` never divides by
+    /// zero), and that sentinel must not scale a line 10,000 times.
+    public static let leastRecipeServings = 0.001
 
     public let steps: [String]
     /// The recipe's own servings, 1 when it had none.
@@ -28,7 +34,7 @@ public struct CookMode: Equatable, Sendable {
 
     public init(steps: [String], recipeServings: Double) {
         self.steps = steps.filter { !IngredientParser.trimmedOfWhitespace($0).isEmpty }
-        let own = recipeServings.isFinite && recipeServings > 0 ? recipeServings : 1
+        let own = recipeServings.isFinite && recipeServings >= Self.leastRecipeServings ? recipeServings : 1
         self.recipeServings = own
         self.servings = max(1, own)
     }

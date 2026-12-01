@@ -42,7 +42,7 @@ final class CookModeTests: XCTestCase {
     }
 
     func testZeroServingsRecipeScalesAsOne() {
-        for own in [0, -2, .nan, .infinity] as [Double] {
+        for own in [0, -2, .nan, .infinity, 0.0001, 0.0009] as [Double] {
             var mode = CookMode(steps: ["a"], recipeServings: own)
             XCTAssertEqual(mode.servings, 1)
             XCTAssertEqual(mode.factor, 1)
@@ -50,6 +50,25 @@ final class CookModeTests: XCTestCase {
             XCTAssertEqual(mode.ingredientLines([IngredientParser.parse("2 cups rice", sortOrder: 0)]),
                            ["4 cups rice"])
         }
+    }
+
+    /// Recipe.init stores a blank or 0 as 0.0001; Cook mode must read that as 1,
+    /// never scale by 10,000 ("40000 cups rice").
+    func testABlankServingsRecipeScalesAsOne() throws {
+        let container = try ModelContainer(for: Recipe.self, RecipeIngredient.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let recipe = Recipe(name: "Rice", servings: 0)
+        context.insert(recipe)
+        let rice = IngredientParser.parse("2 cups rice", sortOrder: 0)
+        context.insert(rice)
+        rice.recipe = recipe
+        var mode = CookMode(steps: recipe.steps, recipeServings: recipe.servings)
+        XCTAssertEqual(mode.recipeServings, 1)
+        mode.stepServings(by: 1)
+        XCTAssertEqual(mode.servings, 2)
+        XCTAssertEqual(mode.ingredientLines(recipe.ingredients ?? []), ["4 cups rice"])
+        XCTAssertEqual(CookMode(steps: [], recipeServings: 0.5).recipeServings, 0.5)
     }
 
     func testServingsStepByOneWithAFloorOfOne() {

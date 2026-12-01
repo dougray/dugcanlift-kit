@@ -45,13 +45,23 @@ test("noSteps", () => {
 });
 
 test("zeroServingsRecipeScalesAsOne", () => {
-  for (const own of [0, undefined, null, -2, NaN]) {
+  for (const own of [0, undefined, null, -2, NaN, 0.0001, 0.0009]) {
     const s = C.create(["a"], own);
     assert.equal(s.servings, 1);
     assert.equal(C.factor(s), 1);
     assert.deepEqual(C.ingredientLines(C.stepServings(s, 1), [{ rawText: "2 cups rice", qty: 2, unit: "cups", item: "rice" }]),
       ["4 cups rice"]);
   }
+});
+
+test("aBlankServingsRecipeScalesAsOne", () => {
+  // What Recipe(servings: 0) stores on iPhone, read back.
+  const s = C.stepServings(C.create(["a"], 0.0001), 1);
+  assert.equal(s.servings, 2);
+  assert.deepEqual(C.ingredientLines(s, [{ rawText: "2 cups rice", qty: 2, unit: "cups", item: "rice" }]),
+    ["4 cups rice"]);
+  assert.equal(C.create(["a"], 0.5).recipeServings, 0.5);
+  assert.equal(C.LEAST_RECIPE_SERVINGS, 0.001);
 });
 
 test("servingsStepByOneWithAFloorOfOne", () => {

@@ -12,8 +12,10 @@ import Foundation
 /// Grams are canonical. Ounces exist only in what is shown and what a person
 /// types, converted at that edge, so switching units never relabels a number.
 
-/// How the person reads weights. The raw values are Coach's existing
-/// `recipeWeightUnit` preference values.
+/// How the person reads weights. The raw values, "g" and "oz", are LIFT's
+/// `recipeWeightUnit` preference values. Coach stores its preference as
+/// `ServingUnit` values ("grams" / "ounces"), so Coach maps between the two
+/// rather than reading this from its stored string.
 public enum DoughUnit: String, CaseIterable, Sendable {
     case grams = "g"
     case ounces = "oz"

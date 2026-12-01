@@ -91,8 +91,13 @@ final class ShoppingAddTests: XCTestCase {
         XCTAssertEqual(text["chicken thigh"], "Chicken thigh, 600 g")
         XCTAssertEqual(text["a handful of parsley"], "a handful of parsley", "nothing parsed: the raw text, bare")
         XCTAssertEqual(text["eggs"], "eggs, 5", "a count prints bare")
-        XCTAssertEqual(text["olive oil"], "olive oil, 1 tbsp + olive oil",
-                       "an unparsed line under a parsed name is kept, as the list shows it")
+        XCTAssertEqual(text["olive oil"], "olive oil, 1 tbsp",
+                       "unparsed text that only repeats the name is left out, as the list leaves it out")
+        let basil = ShoppingList.build(recipe: try recipe("Basil", servings: 1, lines: [
+            "10 g basil", "basil leaves to finish"]), servings: 1)
+        XCTAssertEqual(basil.map(ShoppingList.addedItemText).sorted(),
+                       ["basil leaves to finish", "basil, 10 g"],
+                       "different unparsed text is a line of its own or follows the amounts, never dropped")
 
         let third = ShoppingList.build(recipe: try recipe("Eggs", servings: 3, lines: ["5 eggs"]), servings: 1)
         XCTAssertEqual(third.map(ShoppingList.addedItemText), ["eggs, 1.67"])

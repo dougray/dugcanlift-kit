@@ -78,6 +78,17 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 
 ## Changelog
 
+### 1.20.0 — a planned day's calories and macros
+
+Additive: one new type, and no existing signature or `@Model` field changes. Spec: LIFT superproject `docs/superpowers/specs/2026-11-30-plan-day-totals-design.md`.
+
+- **`PlanDayTotals`** (`PlanDayTotals.swift`): `lines(meals:goal:)`, the two lines Cook → Plan shows under a planned day ("1640 of 1748 kcal · from 3 of 4 meals", "Protein 120 of 160 g · Carbs 150 of 167 g · Fat 55 of 49 g"), or none when no meal of the day has nutrition. It takes plain `Figures` (calories, protein, carbs, fat), not `PlannedMeal`, so LIFT passes a meal's `scaledNutrition` and Coach passes the recipe's current per-serving figures times servings, through `Figures(_:scale:)`.
+- **A meal without nutrition is never a zero.** `hasNutrition` is false for a missing meal and for the all-zero "macros not set" shape; fiber does not count. Those meals are left out of the sums and the first line says how many it covers. A missing goal, or one with 0 calories, is no goal: totals only.
+- Sums are unrounded; each number is rounded once, last, half away from zero on its shortest decimal string (the dough rule, `CookRounding`), with no digit grouping.
+- Checked against `data/plan-day-totals-cases.json`, written by hand and validated by `plan-day-totals-reference.mjs`, the same cases the Android kit (1.13.0), LIFT web and Coach web are checked against.
+
+**No schema change.** Nothing here is a `@Model` property.
+
 ### 1.19.1 — the count survives the store; an unparsed line reads once
 
 Fixes, plus one additive helper. No existing signature or `@Model` field changes.

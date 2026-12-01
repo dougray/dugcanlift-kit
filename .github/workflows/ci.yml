@@ -85,6 +85,7 @@ jobs:
           node data/validate-dough-cases.mjs
           node data/validate-text-cases.mjs
           node data/validate-plan-day-totals.mjs
+          node data/validate-aisles-cases.mjs
           node --test data/dough-reference.test.mjs
 
       # recipes.json is derived from LiftReference's recipes.db for the builds

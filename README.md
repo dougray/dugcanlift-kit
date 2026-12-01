@@ -19,13 +19,19 @@ Shared Swift code for the DUGCANLIFT apps. Four products:
   (`maplibre-gl-native-distribution`, exactly 6.31.0), iOS only; on a Mac
   `RouteMap` draws the plain line. Apps only.
 
+- **`LiftPhotoText`** — photo import's reader: Apple's Vision
+  (`VisionRecipeReader`), on the device, no network, no entitlement. Apps
+  only: never a widget, a share extension or a watch. The join rule it ends in,
+  `PhotoRecipeText`, is in `LiftCore`.
+
 Which target may link which:
 
-| Target | `LiftCore` | `LiftReference` | `LiftMapCore` | `LiftMap` |
-|---|---|---|---|---|
-| LIFT iPhone app, Coach iPhone app | yes | yes | yes | yes |
-| LIFT widget extension | yes | never | never | never |
-| Coach share extension | yes | never | never | never |
+| Target | `LiftCore` | `LiftReference` | `LiftMapCore` | `LiftMap` | `LiftPhotoText` |
+|---|---|---|---|---|---|
+| LIFT iPhone app, Coach iPhone app | yes | yes | yes | yes | yes |
+| LIFT widget extension | yes | never | never | never | never |
+| Coach share extension | yes | never | never | never | never |
+| LIFT watch app | yes | never | never | never | never |
 
 A widget or a share extension never links a map product: MapLibre is about
 8-9 MB, and the store is SQLite, which neither extension opens.
@@ -54,6 +60,8 @@ Consumed by [`lift-ios`](https://github.com/dougray/dugcanlift-lift-ios) and
 tag rather than tracking a branch: a change here reaches two shipped apps.
 
 ## How the apps consume this
+
+`ocr/` holds photo import's shared files: the preparation recipe Android and the web follow (`PREPARATION.md`, `preparation.json`, hand-worked `preparation-cases.json`), the test pictures (`fixtures/`, drawn once by `make-fixtures.swift`), and `web/photo-text.js`, which LIFT web and Coach web copy; all pinned by `ocr/ocr-files.sha256`, written only by `node ocr/write-checksum.mjs`.
 
 `cook/web/` holds the Cook rules LIFT web and Coach web copy byte for byte (`aisles.js`, `cook-mode.js`, `tags.js`), pinned by `cook/web/cook-files.sha256`, which only `node cook/write-checksum.mjs` writes. `data/aisles-cases.json` is the aisle case table every build is tested against; see `data/README.md`.
 
@@ -89,6 +97,9 @@ Additive. Spec: LIFT superproject `docs/superpowers/specs/2026-11-11-recipe-feat
 - **`CookMode`**: step paging, "Step n of m", servings by 1 with a floor of 1, a recipe with 0 servings read as 1, and the Ingredients sheet's scaled lines. Step text never scales.
 - **`RecipeTags`**: normalize, lenient backup reading, restore union, chips (most-used, majority spelling, code-point ties), matches, selection, suggestions; `editorMaxLength` 40, and the rule never cuts.
 - **`cook/web/`**: the same three rules for LIFT web and Coach web, with `cook-files.sha256`.
+- **`PhotoRecipeText`**: the join rule every build's photo import ends in (lines trimmed, blocks and pictures a blank line apart, at most four pictures), `joinStrips` for a tall screenshot read in strips, and `wordAccuracy`, the quality bar.
+- **`LiftPhotoText`** (new product, apps only): `VisionRecipeReader`, Vision's accurate reader with language correction, EXIF orientation honoured, a new block at a gap taller than the median line.
+- **`ocr/`**: `PREPARATION.md` and its numbers and vectors, the shared pictures, `web/photo-text.js` (preparation, join, and Tesseract.js read from the app's own folder only).
 - **`data/aisles-cases.json`**: 413 hand-written cases, validated against `cook/web/aisles.js` by `data/validate-aisles-cases.mjs`.
 
 **No schema change.** Aisles are derived; tags are app-side.

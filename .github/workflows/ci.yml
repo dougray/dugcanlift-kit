@@ -115,3 +115,8 @@ jobs:
       # checksum every app pins its copy of cook/web/ to.
       - name: Cook web tests
         run: node --test cook/web/*.test.mjs
+
+      # Photo import's shared files: the preparation numbers and vectors, the
+      # pictures, the web reader, and the checksum the copies pin.
+      - name: Photo import tests
+        run: node --test ocr/*.test.mjs ocr/web/*.test.mjs

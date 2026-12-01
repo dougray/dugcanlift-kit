@@ -38,7 +38,12 @@ export function shoppingText({ sections, grouped }) {
     if (!section.lines.length) continue;
     if (grouped) out.push(section.aisle);
     for (const line of section.lines) {
-      const parts = [Object.keys(line.amounts).length ? amountsLabel(line.amounts) : null, ...line.unparsed]
+      // Unparsed text that only repeats the line's own name is not printed
+      // again: a line that never parsed is named by its raw text, and
+      // "salt to taste, salt to taste" says nothing twice.
+      const same = (t) => t.trim().toLowerCase() === line.name.trim().toLowerCase();
+      const parts = [Object.keys(line.amounts).length ? amountsLabel(line.amounts) : null,
+        ...line.unparsed.filter((u) => !same(u))]
         .filter((p) => p !== null).join(" + ");
       out.push(`${indent}[${line.checked ? "x" : " "}] ${line.name}${parts ? `, ${parts}` : ""}`);
       if (line.note) out.push(`${indent}    note: ${line.note}`);

@@ -24,7 +24,7 @@ public enum CookFormat {
         amounts
             .sorted { $0.key < $1.key }
             .map { unit, value in
-                unit == IngredientParser.countUnit
+                IngredientParser.isCount(unit)
                     ? trimmed(value)
                     : "\(trimmed(value)) \(unit)"
             }
@@ -85,7 +85,7 @@ public enum ShoppingAmountFormat {
         amounts
             .sorted { $0.key < $1.key }
             .map { unit, value in
-                unit == IngredientParser.countUnit
+                IngredientParser.isCount(unit)
                     ? amount(value)
                     : "\(amount(value)) \(unit)"
             }

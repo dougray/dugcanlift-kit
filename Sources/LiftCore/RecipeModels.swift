@@ -169,8 +169,10 @@ public final class RecipeIngredient {
         // "2 <sentinel> eggs". It contains a NUL, so printing it looks like a
         // stray "count" rather than anything obviously wrong.
         // `CookFormat.amountsLabel` drops it the same way for the shopping
-        // list; this is the same rule for a single line.
-        let printedUnit = unit == IngredientParser.countUnit ? nil : unit
+        // list; this is the same rule for a single line. A count read back
+        // from a store is "" (see `IngredientParser.isCount`), and printing
+        // that would give "2  lemons".
+        let printedUnit = IngredientParser.isCount(unit) ? nil : unit
         // A digit run too long for a Double parses to infinity; the person's
         // own words are better than "inf g oats".
         if let qty, !qty.isFinite { return rawText }
@@ -366,11 +368,14 @@ public enum ShoppingList {
     /// The text an added item is stored as: "Chicken thigh, 600 g". A line
     /// with no amounts is its name alone, which for a line that never parsed
     /// is the raw text as written. Unparsed text under a parsed name follows
-    /// the amounts, joined with " + ", as `ShoppingListText` prints it, so
-    /// nothing the recipe said is dropped.
+    /// the amounts, joined with " + ", exactly as `ShoppingListText` prints
+    /// it: unparsed text that only repeats the name is left out there and
+    /// here, so the list and an added line never read differently.
     public static func addedItemText(_ line: ShoppingListLine) -> String {
         guard !line.amounts.isEmpty else { return line.displayName }
-        let parts = [ShoppingAmountFormat.label(line.amounts)] + line.unparsed
+        let name = ShoppingListText.folded(line.displayName)
+        let parts = [ShoppingAmountFormat.label(line.amounts)]
+            + line.unparsed.filter { ShoppingListText.folded($0) != name }
         return "\(line.displayName), \(parts.joined(separator: " + "))"
     }
 
@@ -391,7 +396,10 @@ public enum ShoppingList {
                 names[key] = names[key] ?? name
 
                 if let qty = ingredient.qty, let unit = ingredient.unit {
-                    amounts[key, default: [:]][unit, default: 0] += qty * factor
+                    // A stored count reads back as "": one key for both, so a
+                    // saved "2 lemons" and a fresh "3 lemons" are one line of 5.
+                    let bucket = IngredientParser.isCount(unit) ? IngredientParser.countUnit : unit
+                    amounts[key, default: [:]][bucket, default: 0] += qty * factor
                 } else {
                     unparsed[key, default: []].append(ingredient.rawText)
                 }

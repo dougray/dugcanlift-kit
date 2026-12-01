@@ -77,7 +77,8 @@ public enum ShoppingListText {
 
     /// "Shopping list", then each non-empty section: its aisle heading when
     /// grouped, and per line `[ ]` or `[x]`, the name, `, amounts` (then any
-    /// unparsed text, joined with " + ") when it has any, and a `note:` line
+    /// unparsed text not equal to the name, trimmed and in any case, joined
+    /// with " + ") when it has any, and a `note:` line
     /// under it. Grouped lines are indented two spaces; ungrouped, none. No
     /// trailing newline.
     ///
@@ -89,8 +90,12 @@ public enum ShoppingListText {
         for section in sections where !section.lines.isEmpty {
             if grouped { out.append(section.aisle ?? "") }
             for line in section.lines {
+                // Unparsed text that only repeats the line's own name is not
+                // printed again: a line that never parsed is named by its raw
+                // text, and "salt to taste, salt to taste" says nothing twice.
+                let name = folded(line.name)
                 let parts = (line.amounts.isEmpty ? [] : [ShoppingAmountFormat.label(line.amounts)])
-                    + line.unparsed
+                    + line.unparsed.filter { folded($0) != name }
                 let tail = parts.isEmpty ? "" : ", \(parts.joined(separator: " + "))"
                 out.append("\(indent)[\(line.checked ? "x" : " ")] \(line.name)\(tail)")
                 if let note = line.note, !note.isEmpty {
@@ -99,5 +104,11 @@ public enum ShoppingListText {
             }
         }
         return out.joined(separator: "\n")
+    }
+
+    /// The reference's `t.trim().toLowerCase()`. Internal so
+    /// `ShoppingList.addedItemText` drops the same repeats the list does.
+    static func folded(_ text: String) -> String {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 }

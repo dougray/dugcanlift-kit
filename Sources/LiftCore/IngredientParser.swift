@@ -26,6 +26,18 @@ public enum IngredientParser {
     /// collide with something typed.
     public static let countUnit = "\u{0000}count"
 
+    /// Whether a stored unit is the count: `countUnit`, or `""`.
+    ///
+    /// SwiftData's store does not keep the NUL in `countUnit`: a counted
+    /// ingredient saved and fetched again comes back with a unit of `""`.
+    /// The parser never writes an empty unit, so `""` can only be a count
+    /// that went through a store. Every place that reads a unit asks this,
+    /// never `== countUnit`, or a stored "2 lemons" prints "2 " and groups
+    /// apart from a freshly parsed "3 lemons".
+    public static func isCount(_ unit: String?) -> Bool {
+        unit == countUnit || unit == ""
+    }
+
     private static let units: Set<String> = [
         "g", "kg", "mg", "ml", "l",
         "tsp", "tbsp", "cup", "cups", "oz", "lb", "lbs",

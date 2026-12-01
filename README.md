@@ -89,6 +89,14 @@ Additive: one new type, and no existing signature or `@Model` field changes. Spe
 
 **No schema change.** Nothing here is a `@Model` property.
 
+### 1.19.1 — the count survives the store; an unparsed line reads once
+
+Fixes, plus one additive helper. No existing signature or `@Model` field changes.
+
+- **`IngredientParser.isCount(_ unit: String?) -> Bool`**: true for `countUnit` or `""`. SwiftData's store does not keep the NUL in `countUnit`, so a counted ingredient saved and fetched again has a unit of `""` (both iPhone apps saw it). Stored "2 lemons" printed "2 " in the shopping list, "2  lemons" as `displayText`, and was a separate line from a freshly parsed "3 lemons". The parser never writes an empty unit, so every reader now takes `""` as the count: `ShoppingList`'s aggregate (one key, the sentinel, for both, so `build(from:recipes:)`, `build(recipe:servings:)` and `addedItemText` agree), `CookFormat.amountsLabel`, `ShoppingAmountFormat.label` and `RecipeIngredient.displayText`. `StoredCountUnitTests` saves to a file, reopens it in a new container, and pins the `""` itself, so the test says why it exists and fails if the store ever starts keeping the NUL.
+- **`ShoppingListText`**: unparsed text equal to the line's name (trimmed, any case) is not printed again, as in `data/cook-text-reference.mjs`. A line that never parsed reads "[ ] salt to taste", not "[ ] salt to taste, salt to taste". New fixture case `unparsed-line-reads-once`.
+- `DoughUnit`'s doc comment: its raw values are LIFT's stored values; Coach stores `ServingUnit` values and maps.
+
 ### 1.19.0 — dough, Cook Share/Print text, shopping-list helpers
 
 Additive: new types, and no existing signature or `@Model` field changes. Each is checked against a hand-written fixture in `data/` (rules in `data/README.md` "Cook fixtures"), the same files the Android kit and the web ports are checked against.

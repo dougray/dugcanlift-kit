@@ -110,3 +110,8 @@ jobs:
       # checksum every app pins its copy of map/ to.
       - name: Map tests
         run: node --test map/*.test.mjs map/web/*.test.mjs
+
+      # The Cook rules both web apps copy (aisles, Cook mode, tags), and the
+      # checksum every app pins its copy of cook/web/ to.
+      - name: Cook web tests
+        run: node --test cook/web/*.test.mjs

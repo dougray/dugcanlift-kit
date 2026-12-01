@@ -333,12 +333,17 @@ public struct ShoppingListLine: Identifiable, Hashable {
     /// Raw strings for ingredients that never parsed. Shown as-is so nothing is
     /// silently dropped from the list.
     public let unparsed: [String]
+    /// The aisle the list groups this line under (1.21.0). Derived each time
+    /// the list is built, never stored: `ShoppingAisle.aisle(forKey:ingredients:)`.
+    public let aisle: ShoppingAisle
 
-    public init(key: String, displayName: String, amounts: [String: Double], unparsed: [String]) {
+    public init(key: String, displayName: String, amounts: [String: Double], unparsed: [String],
+                aisle: ShoppingAisle = .other) {
         self.key = key
         self.displayName = displayName
         self.amounts = amounts
         self.unparsed = unparsed
+        self.aisle = aisle
     }
 
     public var isCheckedKey: String { key }
@@ -385,6 +390,7 @@ public enum ShoppingList {
         var amounts: [String: [String: Double]] = [:]
         var names: [String: String] = [:]
         var unparsed: [String: [String]] = [:]
+        var sources: [String: [RecipeIngredient]] = [:]
 
         for (recipe, servings) in portions {
             let factor = servings / max(recipe.servings, 0.0001)
@@ -394,6 +400,7 @@ public enum ShoppingList {
                 let key = name.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !key.isEmpty else { continue }
                 names[key] = names[key] ?? name
+                sources[key, default: []].append(ingredient)
 
                 if let qty = ingredient.qty, let unit = ingredient.unit {
                     // A stored count reads back as "": one key for both, so a
@@ -411,7 +418,8 @@ public enum ShoppingList {
                 key: key,
                 displayName: names[key] ?? key,
                 amounts: amounts[key] ?? [:],
-                unparsed: unparsed[key] ?? []
+                unparsed: unparsed[key] ?? [],
+                aisle: ShoppingAisle.aisle(forKey: key, ingredients: sources[key] ?? [])
             )
         }
     }

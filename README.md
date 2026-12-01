@@ -55,6 +55,8 @@ tag rather than tracking a branch: a change here reaches two shipped apps.
 
 ## How the apps consume this
 
+`cook/web/` holds the Cook rules LIFT web and Coach web copy byte for byte (`aisles.js`, `cook-mode.js`, `tags.js`), pinned by `cook/web/cook-files.sha256`, which only `node cook/write-checksum.mjs` writes. `data/aisles-cases.json` is the aisle case table every build is tested against; see `data/README.md`.
+
 `bookmarklet/` holds the "Send to LIFT" / "Send to Coach" recipe bookmarklet and the `r1` recipe-link format every build reads; see `bookmarklet/README.md`.
 
 Both apps pin an **exact tag** — `url:` plus `exactVersion:` in their
@@ -77,6 +79,19 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 `origin` and `backup`. Bump the two apps in separate PRs.
 
 ## Changelog
+
+### 1.21.0 — aisles, Cook mode, tags (in progress)
+
+Additive. Spec: LIFT superproject `docs/superpowers/specs/2026-11-11-recipe-features-from-recime-design.md`; plan `docs/superpowers/plans/2026-11-30-recime-features.md` (K1-K3).
+
+- **`ShoppingAisle`**: ten aisles in display order with the approved headings; `aisle(for:unit:)` (a can, jar or tin unit is Canned & jarred; otherwise the longest phrase match, ties to the latest start; no match is Other); `aisle(forKey:ingredients:)` for a derived line; `addedItem(_:)` and `aisle(forAddedText:)` for an added line ("2 lemons", or the "Chicken thigh, 600 g" shape Add ingredients writes); `grouped(_:by:)`. The table is `cook/web/aisles.js`'s, and `ShoppingAisleTests` reads that file to prove it.
+- **`ShoppingListLine.aisle`**, stamped by `ShoppingList.build`. The initializer's `aisle:` defaults to `.other`, so every existing call compiles; a test that compares whole lines now sees the aisle.
+- **`CookMode`**: step paging, "Step n of m", servings by 1 with a floor of 1, a recipe with 0 servings read as 1, and the Ingredients sheet's scaled lines. Step text never scales.
+- **`RecipeTags`**: normalize, lenient backup reading, restore union, chips (most-used, majority spelling, code-point ties), matches, selection, suggestions; `editorMaxLength` 40, and the rule never cuts.
+- **`cook/web/`**: the same three rules for LIFT web and Coach web, with `cook-files.sha256`.
+- **`data/aisles-cases.json`**: 413 hand-written cases, validated against `cook/web/aisles.js` by `data/validate-aisles-cases.mjs`.
+
+**No schema change.** Aisles are derived; tags are app-side.
 
 ### 1.20.0 — a planned day's calories and macros
 

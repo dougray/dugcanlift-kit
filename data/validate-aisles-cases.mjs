@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkAndReport, readFixture } from "./fixture-checksum.mjs";
+import { aisleFor } from "./aisle-reference.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CURATED = join(HERE, "aisles-cases.json");
@@ -31,6 +32,7 @@ const KINDS = new Set(["name", "note", "noItem", "added"]);
 const MIN_CASES = 160;
 const MIN_PER_AISLE = 10;
 const MIN_ADDED = 10;
+const shapeOnly = process.argv.includes("--shape-only");
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 if (typeof data.about !== "string" || !data.about) err("about", "must say what the file is");
@@ -90,6 +92,20 @@ cases.forEach((c, i) => {
     }
   }
 });
+// The reference rule (cook/web/aisles.js) over every case it can run: names,
+// notes, and what an added line reads as. noItem lines need a parser, which
+// this repo's node code does not have; each build's own tests run them.
+if (!shapeOnly) {
+  cases.forEach((c, i) => {
+    if (!c || !KINDS.has(c.kind) || c.kind === "noItem") return;
+    if (c.kind === "added" && !(c.reads && typeof c.reads.item === "string")) return;
+    const got = c.kind === "added" ? aisleFor(c.reads.item, c.reads.unit) : aisleFor(c.input, c.unit);
+    if (got !== c.aisle) {
+      err(`cases[${i}] ${JSON.stringify(c.input)}`, `the case says "${c.aisle}", cook/web/aisles.js gives "${got}"`
+        + " (change the table, never the case)");
+    }
+  });
+}
 for (const a of AISLES) {
   if (perAisle[a] < MIN_PER_AISLE) err("cases", `${a} has ${perAisle[a]} cases; every aisle needs at least ${MIN_PER_AISLE}`);
 }

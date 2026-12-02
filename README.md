@@ -99,7 +99,7 @@ Additive. Spec: LIFT superproject `docs/superpowers/specs/2026-11-11-recipe-feat
 - **`cook/web/`**: the same three rules for LIFT web and Coach web, with `cook-files.sha256`.
 - **`PhotoRecipeText`**: the join rule every build's photo import ends in (lines trimmed, blocks and pictures a blank line apart, at most four pictures), `joinStrips` for a tall screenshot read in strips, and `wordAccuracy`, the quality bar.
 - **`LiftPhotoText`** (new product, apps only): `VisionRecipeReader`, Vision's accurate reader with language correction, EXIF orientation honoured, a new block at a gap taller than the median line.
-- **`ocr/`**: `PREPARATION.md` and its numbers and vectors, the shared pictures, `web/photo-text.js` (preparation, join, and Tesseract.js read from the app's own folder only).
+- **`ocr/`**: `PREPARATION.md` and its numbers and vectors, the shared pictures, `eng.traineddata` (tessdata_fast 4.1.0), and `web/`: `photo-text.js` (preparation, join, and a Tesseract.js read from the app's own folder only) with Tesseract.js 7.0.0 and its three LSTM cores vendored (`web/VENDOR.md`; 13.8 MB in the folder, about 6 MB on first use in one browser). `web/quality.test.mjs` reads the pictures through the vendored cores at 0.90 word accuracy or better.
 - **`data/aisles-cases.json`**: 413 hand-written cases, validated against `cook/web/aisles.js` by `data/validate-aisles-cases.mjs`.
 
 **No schema change.** Aisles are derived; tags are app-side.

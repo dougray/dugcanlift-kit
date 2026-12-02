@@ -4,8 +4,8 @@
  * copies ocr/web/ (not package.json, the lock or the tests) into its own ocr/
  * folder and pins every file to ocr/ocr-files.sha256. Never edit a copy.
  *
- * Tesseract.js, its worker, its WebAssembly cores and the English data are
- * served from the app's own folder (configure({ base: '/lift/ocr/' }) or
+ * Tesseract.js 7.0.0, its worker, its three LSTM WebAssembly cores and the
+ * English data (ocr/web/VENDOR.md) are served from the app's own folder (configure({ base: '/lift/ocr/' }) or
  * '/coach/ocr/'), never a CDN: workerOptions sets every path, turns off the
  * blob worker and Tesseract's own cache, and a test pins it. The library is
  * loaded by a script tag the first time someone picks a picture, and not
@@ -206,12 +206,19 @@
 
   // MARK: - Reading
 
-  /** Tesseract.js's options: everything from this app's own folder, nothing cached by Tesseract. */
+  /**
+   * Tesseract.js's options: everything from this app's own folder, nothing
+   * cached by Tesseract. corePath is the folder, so Tesseract.js picks the
+   * relaxed-SIMD, SIMD or plain LSTM core the browser can run; all three are
+   * vendored. The worker adds its own "/" to corePath and langPath, so neither
+   * ends in one ("/lift/ocr//eng.traineddata.gz" is a different cache key).
+   */
   function workerOptions(base) {
+    var folder = base.replace(/\/+$/, '');
     return {
-      workerPath: base + 'worker.min.js',
-      corePath: base,
-      langPath: base,
+      workerPath: folder + '/worker.min.js',
+      corePath: folder,
+      langPath: folder,
       workerBlobURL: false,
       gzip: true,
       cacheMethod: 'none',
@@ -264,6 +271,9 @@
     var Tesseract = await loadLibrary();
     var worker = await Tesseract.createWorker('eng', 1, workerOptions(cfg.base));
     try {
+      // Automatic page layout (3): a caption's title, list and steps come
+      // back as separate blocks, as Vision's do on iPhone.
+      await worker.setParameters({ tessedit_pageseg_mode: '3' });
       var pictures = [];
       for (var i = 0; i < list.length; i++) {
         var bitmap = await window.createImageBitmap(list[i], { imageOrientation: 'from-image' });

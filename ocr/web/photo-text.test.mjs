@@ -102,7 +102,9 @@ test("testWordAccuracy", () => {
 
 test("the reader is asked for from this site only", () => {
   const o = plain(P.workerOptions("/lift/ocr/"));
-  for (const k of ["workerPath", "corePath", "langPath"]) assert.ok(o[k].startsWith("/lift/ocr/"), k);
+  assert.deepEqual(o, { workerPath: "/lift/ocr/worker.min.js", corePath: "/lift/ocr", langPath: "/lift/ocr",
+    workerBlobURL: false, gzip: true, cacheMethod: "none" });
+  assert.equal(plain(P.workerOptions("/coach/ocr")).workerPath, "/coach/ocr/worker.min.js");
   assert.equal(o.workerBlobURL, false);
   assert.equal(o.cacheMethod, "none");
   assert.doesNotMatch(source, /https?:/);
@@ -122,4 +124,22 @@ test("a Tesseract result's blocks become lines", () => {
 
 test("the words are the spec's, and none is here: the screens own them", () => {
   assert.doesNotMatch(source, /Reading the photo|Couldn't read|Check the numbers/);
+});
+
+test("the vendored files are the pinned release", async () => {
+  const { createHash } = await import("node:crypto");
+  const rows = [...readFileSync(join(here, "VENDOR.md"), "utf8")
+    .matchAll(/^\| `([^`]+)` \| [^|]+ \| ([\d,]+) \| `([0-9a-f]{64})` \|$/gm)];
+  assert.deepEqual(rows.map((r) => r[1]).sort(), ["eng.traineddata.gz", "tesseract-core-lstm.wasm.js",
+    "tesseract-core-relaxedsimd-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js", "tesseract.min.js", "worker.min.js"]);
+  for (const [, file, bytes, sha] of rows) {
+    const data = readFileSync(join(here, file));
+    assert.equal(data.length, Number(bytes.replace(/,/g, "")), file);
+    assert.equal(createHash("sha256").update(data).digest("hex"), sha, file);
+  }
+  const eng = readFileSync(join(here, "..", "eng.traineddata"));
+  assert.equal(createHash("sha256").update(eng).digest("hex"),
+    "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2");
+  const { gunzipSync } = await import("node:zlib");
+  assert.ok(gunzipSync(readFileSync(join(here, "eng.traineddata.gz"))).equals(eng), "the .gz is eng.traineddata");
 });

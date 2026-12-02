@@ -19,13 +19,19 @@ Shared Swift code for the DUGCANLIFT apps. Four products:
   (`maplibre-gl-native-distribution`, exactly 6.31.0), iOS only; on a Mac
   `RouteMap` draws the plain line. Apps only.
 
+- **`LiftPhotoText`** — photo import's reader: Apple's Vision
+  (`VisionRecipeReader`), on the device, no network, no entitlement. Apps
+  only: never a widget, a share extension or a watch. The join rule it ends in,
+  `PhotoRecipeText`, is in `LiftCore`.
+
 Which target may link which:
 
-| Target | `LiftCore` | `LiftReference` | `LiftMapCore` | `LiftMap` |
-|---|---|---|---|---|
-| LIFT iPhone app, Coach iPhone app | yes | yes | yes | yes |
-| LIFT widget extension | yes | never | never | never |
-| Coach share extension | yes | never | never | never |
+| Target | `LiftCore` | `LiftReference` | `LiftMapCore` | `LiftMap` | `LiftPhotoText` |
+|---|---|---|---|---|---|
+| LIFT iPhone app, Coach iPhone app | yes | yes | yes | yes | yes |
+| LIFT widget extension | yes | never | never | never | never |
+| Coach share extension | yes | never | never | never | never |
+| LIFT watch app | yes | never | never | never | never |
 
 A widget or a share extension never links a map product: MapLibre is about
 8-9 MB, and the store is SQLite, which neither extension opens.
@@ -55,6 +61,10 @@ tag rather than tracking a branch: a change here reaches two shipped apps.
 
 ## How the apps consume this
 
+`ocr/` holds photo import's shared files: the preparation recipe Android and the web follow (`PREPARATION.md`, `preparation.json`, hand-worked `preparation-cases.json`), the test pictures (`fixtures/`, drawn once by `make-fixtures.swift`), and `web/photo-text.js`, which LIFT web and Coach web copy; all pinned by `ocr/ocr-files.sha256`, written only by `node ocr/write-checksum.mjs`.
+
+`cook/web/` holds the Cook rules LIFT web and Coach web copy byte for byte (`aisles.js`, `cook-mode.js`, `tags.js`), pinned by `cook/web/cook-files.sha256`, which only `node cook/write-checksum.mjs` writes. `data/aisles-cases.json` is the aisle case table every build is tested against; see `data/README.md`.
+
 `bookmarklet/` holds the "Send to LIFT" / "Send to Coach" recipe bookmarklet and the `r1` recipe-link format every build reads; see `bookmarklet/README.md`.
 
 Both apps pin an **exact tag** — `url:` plus `exactVersion:` in their
@@ -77,6 +87,22 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 `origin` and `backup`. Bump the two apps in separate PRs.
 
 ## Changelog
+
+### 1.21.0 — aisles, Cook mode, tags, photo import
+
+Additive. Spec: LIFT superproject `docs/superpowers/specs/2026-11-11-recipe-features-from-recime-design.md`; plan `docs/superpowers/plans/2026-11-30-recime-features.md` (K1-K3).
+
+- **`ShoppingAisle`**: ten aisles in display order with the approved headings; `aisle(for:unit:)` (a can, jar or tin unit is Canned & jarred; otherwise the longest phrase match, ties to the latest start; no match is Other); `aisle(forKey:ingredients:)` for a derived line; `addedItem(_:)` and `aisle(forAddedText:)` for an added line ("2 lemons", or the "Chicken thigh, 600 g" shape Add ingredients writes); `grouped(_:by:)`. The table is `cook/web/aisles.js`'s, and `ShoppingAisleTests` reads that file to prove it.
+- **`ShoppingListLine.aisle`**, stamped by `ShoppingList.build`. The initializer's `aisle:` defaults to `.other`, so every existing call compiles; a test that compares whole lines now sees the aisle.
+- **`CookMode`**: step paging, "Step n of m", servings by 1 with a floor of 1, a recipe with 0 servings read as 1, and the Ingredients sheet's scaled lines. Step text never scales.
+- **`RecipeTags`**: normalize, lenient backup reading, restore union, chips (most-used, majority spelling, code-point ties), matches, selection, suggestions; `editorMaxLength` 40, and the rule never cuts.
+- **`cook/web/`**: the same three rules for LIFT web and Coach web, with `cook-files.sha256`.
+- **`PhotoRecipeText`**: the join rule every build's photo import ends in (lines trimmed, blocks and pictures a blank line apart, at most four pictures), `joinStrips` for a tall screenshot read in strips, and `wordAccuracy`, the quality bar.
+- **`LiftPhotoText`** (new product, apps only): `VisionRecipeReader`, Vision's accurate reader with language correction, EXIF orientation honoured, a new block at a gap taller than the median line.
+- **`ocr/`**: `PREPARATION.md` and its numbers and vectors, the shared pictures, `eng.traineddata` (tessdata_fast 4.1.0), and `web/`: `photo-text.js` (preparation, join, and a Tesseract.js read from the app's own folder only) with Tesseract.js 7.0.0 and its three LSTM cores vendored (`web/VENDOR.md`; 13.8 MB in the folder, about 6 MB on first use in one browser). `web/quality.test.mjs` reads the pictures through the vendored cores at 0.90 word accuracy or better.
+- **`data/aisles-cases.json`**: 413 hand-written cases, validated against `cook/web/aisles.js` by `data/validate-aisles-cases.mjs`.
+
+**No schema change.** Aisles are derived; tags are app-side.
 
 ### 1.20.0 — a planned day's calories and macros
 

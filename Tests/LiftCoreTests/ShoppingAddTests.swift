@@ -66,12 +66,14 @@ final class ShoppingAddTests: XCTestCase {
             PlannedMeal(recipe: b, mealType: .dinner, plannedFor: .now, servings: 2),
         ]
         let lines = ShoppingList.build(from: meals, recipes: [a.id: a, b.id: b])
+        // 1.21.0 stamps each line's aisle; keys, names, amounts and unparsed
+        // text are what they always were.
         XCTAssertEqual(lines, [
             ShoppingListLine(key: "eggs", displayName: "eggs",
-                             amounts: [IngredientParser.countUnit: 1], unparsed: []),
-            ShoppingListLine(key: "rice", displayName: "Rice", amounts: ["g": 300], unparsed: []),
+                             amounts: [IngredientParser.countUnit: 1], unparsed: [], aisle: .dairy),
+            ShoppingListLine(key: "rice", displayName: "Rice", amounts: ["g": 300], unparsed: [], aisle: .pantry),
             ShoppingListLine(key: "salt to taste", displayName: "salt to taste",
-                             amounts: [:], unparsed: ["salt to taste"]),
+                             amounts: [:], unparsed: ["salt to taste"], aisle: .other),
         ])
         // A meal whose recipe is missing adds nothing.
         let orphan = PlannedMeal(recipe: Recipe(name: "Gone"), mealType: .dinner, plannedFor: .now)

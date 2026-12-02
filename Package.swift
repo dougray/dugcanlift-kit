@@ -15,6 +15,9 @@ let package = Package(
         // The route over downloaded streets, and the Maps settings. MapLibre,
         // iOS only. Apps only: never a widget or a share extension.
         .library(name: "LiftMap", targets: ["LiftMap"]),
+        // Photo import's reader: Apple's Vision, on the device. Apps only:
+        // never a widget, a share extension or a watch.
+        .library(name: "LiftPhotoText", targets: ["LiftPhotoText"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift", from: "7.11.1"),
@@ -55,6 +58,7 @@ let package = Package(
                          condition: .when(platforms: [.iOS])),
             ]
         ),
+        .target(name: "LiftPhotoText", dependencies: ["LiftCore"]),
         .testTarget(
             name: "LiftCoreTests",
             dependencies: ["LiftCore"],
@@ -64,5 +68,7 @@ let package = Package(
         .testTarget(name: "LiftReferenceTests", dependencies: ["LiftReference"]),
         .testTarget(name: "LiftMapCoreTests", dependencies: ["LiftMapCore", "LiftCore"]),
         .testTarget(name: "LiftMapTests", dependencies: ["LiftMap", "LiftMapCore", "LiftCore"]),
+        // Reads ocr/fixtures/ from the source tree by #filePath.
+        .testTarget(name: "LiftPhotoTextTests", dependencies: ["LiftPhotoText", "LiftCore"]),
     ]
 )

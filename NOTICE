@@ -81,3 +81,19 @@ LiftKit's street maps (map/) are drawn from files the person downloads.
 
     MapLibre GL JS (web): BSD-3-Clause; the license text is
     map/web/LICENSE-maplibre.txt.
+
+Photo import's reader for Android and the web (ocr/) is bundled
+third-party software and data, each under its own license:
+
+  ocr/eng.traineddata and ocr/web/eng.traineddata.gz
+    tesseract-ocr/tessdata_fast, tag 4.1.0, English. Apache License 2.0;
+    the text is ocr/LICENSE-tessdata.txt.
+
+  ocr/web/tesseract.min.js, ocr/web/worker.min.js
+    Tesseract.js 7.0.0. Apache License 2.0 (ocr/web/LICENSE-tesseract.txt);
+    the notices of what it bundles are ocr/web/*.LICENSE.txt.
+
+  ocr/web/tesseract-core-lstm.wasm.js, tesseract-core-simd-lstm.wasm.js,
+  tesseract-core-relaxedsimd-lstm.wasm.js
+    tesseract.js-core 7.0.0 (Tesseract OCR compiled to WebAssembly).
+    Apache License 2.0 (ocr/web/LICENSE-tesseract.txt).

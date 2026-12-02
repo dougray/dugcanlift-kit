@@ -35,6 +35,59 @@ the values the spec left to the builder are in its plan,
 - Shopping amounts use `ShoppingAmountFormat` (two decimals, a count bare, units
   sorted, " + " between). No text has a trailing newline.
 
+## Shopping aisles
+
+`aisles-cases.json` is the case table every build's aisle matcher is tested
+against: `ShoppingAisle` in the Swift and Kotlin kits, and `cook/web/aisles.js`,
+which LIFT web and Coach web copy byte for byte. Spec: LIFT superproject
+`docs/superpowers/specs/2026-11-11-recipe-features-from-recime-design.md`,
+section 3; plan `docs/superpowers/plans/2026-11-30-recime-features.md`, K1.
+
+The cases were written by hand before any matcher existed. When a matcher
+disagrees with one, the table is what changes, never the case. Validate with
+`node data/validate-aisles-cases.mjs`; write the checksum only with
+`--write-checksum` from a clean run.
+
+| Kind | Input | How a build runs it |
+|---|---|---|
+| `name` | a parsed item name, with `unit` when the case gives one | the matcher, on the name and unit as given |
+| `note` | an item exactly as `IngredientParser` leaves it, note and all ("cream cheese, softened") | the same |
+| `noItem` | a whole ingredient line that does not parse; the validator checks `ingredient-lines.json` lists it as unparsed | parse it, build the shopping list, and the line's aisle is `other` |
+| `added` | a shopping-list line as typed | the build's added-line rule must read `reads` (`{item, unit}`, or `null`) from it, and the aisle must follow |
+
+**The rule.** A unit of `can`, `cans`, `jar`, `jars`, `tin` or `tins` is
+Canned & jarred, checked first. Otherwise the name is NFC-normalized,
+lowercased and split on `[^\p{L}\p{N}]+`. A table phrase matches a contiguous
+run of those words, an input word matching a table word when equal or equal
+after dropping a trailing `s` or `es`. The match with the most words wins; ties
+go to the one that starts latest (the head noun of "chicken stock" is "stock").
+No match is Other. "Other is fine, a wrong aisle is not": a word that could
+mean two aisles ("beans", "tuna", "peppers") stays out of the table.
+
+**A derived line** (from the plan's meals) takes the aisle of its key when any
+ingredient behind it had a parsed item, and Canned & jarred when any had a can
+or jar unit; a line with no parsed item is Other.
+
+**An added line** is read in two steps, the first that finds something:
+
+1. `IngredientParser` on the whole text: its item and unit ("2 lemons").
+2. The shape "Add ingredients" writes, `Name, amounts` ("Chicken thigh, 600 g",
+   `ShoppingList.addedItemText`): the text before the first comma, trimmed of
+   spaces, is the item, when the parser reads a quantity from the rest put in
+   front of it ("600 g Chicken thigh"); the unit is the one that parse finds.
+
+Neither finds anything ("paper towels", "milk", "Salt, to taste"): Other. Step 2
+exists because `IngredientParser` reads a quantity only at the start of a line,
+so step 1 alone would file every line Add ingredients writes under Other.
+
+**The copies** (`aisles-cases.json` and `aisles-cases.sha256`, always together):
+
+| Repo | Path |
+|---|---|
+| `dugcanlift-kit-android` | `liftcore/src/test/resources/fixtures/` |
+| `dugcanlift-site` | `lift/fixtures/` |
+| `dugcanlift-coach` | `coach/fixtures/` |
+
 # Road Food data
 
 | File | What it is |

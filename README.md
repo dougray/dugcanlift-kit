@@ -88,7 +88,7 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 
 ## Changelog
 
-### 1.21.0 — aisles, Cook mode, tags (in progress)
+### 1.21.0 — aisles, Cook mode, tags, photo import
 
 Additive. Spec: LIFT superproject `docs/superpowers/specs/2026-11-11-recipe-features-from-recime-design.md`; plan `docs/superpowers/plans/2026-11-30-recime-features.md` (K1-K3).
 

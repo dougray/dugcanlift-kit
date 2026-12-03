@@ -88,7 +88,7 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 
 ## Changelog
 
-### 1.22.0 — Cook week tools, Train tools (in progress)
+### 1.22.0 — Cook week tools, Train tools
 
 Additive, in two sections.
 

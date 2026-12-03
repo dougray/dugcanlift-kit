@@ -109,6 +109,46 @@ public final class Recipe {
     }
 }
 
+// MARK: - Duplicate
+
+extension Recipe {
+    /// A copy to make a variation from (1.22.0): a new id, `createdAt` now,
+    /// `name`, and every other stored field copied, sources included, so the
+    /// credit stays with the variation. Each ingredient is a new row with a new
+    /// id and the same text, parse, grams, food reference, note and order.
+    ///
+    /// Nothing the app keeps beside a recipe travels: planned meals, shopping
+    /// ticks and lines, tags (an app side-car; copy them to the new id). When
+    /// this recipe is in a context the copy and its rows are inserted into that
+    /// context, unsaved; otherwise they are in none. A method, not a stored
+    /// property: no schema change.
+    public func duplicated(name: String) -> Recipe {
+        let copy = Recipe(name: name, steps: steps, sourceURL: sourceURL, sourceAuthor: sourceAuthor,
+                          nutritionPerServing: nutritionPerServing, nutritionIsEstimated: nutritionIsEstimated,
+                          sourceTranscript: sourceTranscript, createdAt: .now)
+        copy.servings = servings
+        copy.prepMinutes = prepMinutes
+        copy.cookMinutes = cookMinutes
+        copy.totalWeightGrams = totalWeightGrams
+        let context = modelContext
+        context?.insert(copy)
+        let rows = (ingredients ?? []).sorted { $0.sortOrder < $1.sortOrder }.map { line in
+            RecipeIngredient(rawText: line.rawText, item: line.item, qty: line.qty, unit: line.unit,
+                             grams: line.grams, foodRefID: line.foodRefID, isOptional: line.isOptional,
+                             note: line.note, sortOrder: line.sortOrder)
+        }
+        if let context {
+            for row in rows {
+                context.insert(row)
+                row.recipe = copy
+            }
+        } else {
+            copy.ingredients = rows
+        }
+        return copy
+    }
+}
+
 // MARK: - Ingredient
 
 @Model
@@ -367,7 +407,15 @@ public enum ShoppingList {
     /// adds. The same aggregate as the plan's list, so a recipe added at two
     /// servings gives exactly the lines a meal planned at two servings does.
     public static func build(recipe: Recipe, servings: Double) -> [ShoppingListLine] {
-        aggregate([(recipe: recipe, servings: servings)])
+        build(portions: [(recipe: recipe, servings: servings)])
+    }
+
+    /// Several recipes, each at its own number of servings, as one set of
+    /// lines: what "Add all to the list" adds (1.22.0). The same aggregate as
+    /// the plan's list and "Add ingredients", so a recipe here gives exactly
+    /// the lines it would there.
+    public static func build(portions: [(recipe: Recipe, servings: Double)]) -> [ShoppingListLine] {
+        aggregate(portions)
     }
 
     /// The text an added item is stored as: "Chicken thigh, 600 g". A line

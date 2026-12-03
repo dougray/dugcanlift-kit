@@ -88,6 +88,109 @@ so step 1 alone would file every line Add ingredients writes under Other.
 | `dugcanlift-site` | `lift/fixtures/` |
 | `dugcanlift-coach` | `coach/fixtures/` |
 
+## Cook week tools: Fill my week and copy names
+
+Two case tables every Cook build is tested against: `FillWeek` and `CopyName` in
+the Swift and Kotlin kits, and `cook/web/fill-week.js` and `cook/web/copy-name.js`,
+which LIFT web and Coach web copy byte for byte. Spec: LIFT superproject
+`docs/superpowers/specs/2026-12-02-cook-fill-week-drag-collections-duplicate-design.md`,
+sections 19 and 31; plan `docs/superpowers/plans/2026-12-02-cook-fill-week-drag-collections-duplicate.md`, K1.
+
+| File | What it is |
+|---|---|
+| `fill-week-cases.json` | Fill my week: each case is the search's input (`today`, `days`, `slots`, `goal`, `chip`, `recipes`, `planned`) and `expect: { picks, counts, summary }`, with the arithmetic in `why`. A figure may be `"NaN"`, `"Infinity"` or `"-Infinity"`, which JSON cannot hold as a number. |
+| `copy-name-cases.json` | A duplicate's name: `name`, `existing`, `expect`. |
+| `fill-week-reference.mjs`, `copy-name-reference.mjs` | Run `cook/web/fill-week.js` (with `tags.js`) and `cook/web/copy-name.js` in `node:vm`, so the web file is the reference. |
+| `validate-fill-week-cases.mjs`, `validate-copy-name-cases.mjs` | Shape, reference and checksum checks, run in CI; `--write-checksum` writes each `.sha256`. |
+
+The cases were written by hand before any port. When a port disagrees with one,
+the port (or the spec) is what changes, never the case.
+
+**Fill my week** (the rules the cases pin, in the spec's order):
+
+- No goal, or calories not above 0: nothing is picked, and no slot is counted
+  as left. Empty slots are still counted as asked, so the summary reads
+  "Nothing to suggest."
+- The pool is the recipes that pass the chip and have nutrition; those that
+  pass the chip without it are counted.
+- A slot whose word any pool recipe carries as a tag (trimmed, ignoring case)
+  takes only those recipes; otherwise only pool recipes with no meal tag.
+- A day before `today` (string compare) is skipped and counted. Empty slots are
+  the chosen slots without a planned meal, in breakfast, lunch, dinner, snack
+  order, whatever order `slots` gives. `slotsAsked` counts them.
+- The running total starts as the day's planned meals with nutrition (in slot
+  order, then input order), including slots not chosen; picks are added.
+  Non-finite reads as 0. Planned meals on days not in `days` count for nothing.
+- At or above the calorie goal before a slot: left, counted.
+- Candidates: eligible, not on the day (planned in any slot, or picked), used
+  fewer than twice across `days` (planned plus picked), at 0.5, 1, 1.5 and 2.
+- Target `(goal - running) / k`, `k` the day's undecided empty slots; distance
+  the sum of `((servings x perServing - target) / goal)^2` over calories,
+  protein, carbs and fat, a figure with a goal not above 0 left out; squared as
+  `x * x`.
+- Ties: fewer uses, servings nearer 1, fewer servings, name lowercased, id
+  lowercased, both in code-point order.
+
+**Copy names:** trim (JavaScript's `\s`); blank is "Untitled"; drop one trailing
+" copy" or " copy N" (one space, copy in any ASCII case, optionally one space
+and ASCII digits) and trim again; then the first of "base copy", "base copy 2",
+... that no existing name equals, each existing name trimmed, both lowercased.
+
+**The copies** (each JSON with its `.sha256`, always together):
+
+| Repo | Path |
+|---|---|
+| `dugcanlift-kit-android` | `liftcore/src/test/resources/fixtures/` |
+| `lift-ios`, `coach-ios` | `Tests/Fixtures/` |
+| `dugcanlift-site` | `lift/fixtures/` |
+| `dugcanlift-coach` | `coach/fixtures/` |
+
+## Train tools: warm-ups, lighter weeks, records, effort, splits, tape
+
+Case tables every Train build is tested against: the Swift and Kotlin kits and
+LIFT web (Coach web too for `effort` and tape). Spec: LIFT superproject
+`docs/superpowers/specs/2026-12-02-train-from-alpha-progression-design.md`,
+"Shared rules"; plan `docs/superpowers/plans/2026-12-02-train-from-alpha-progression.md`, K0 and K5.
+Each is written by hand, checked by its validator against a plain-JavaScript
+reference here (the web builds port the reference into their own files), and
+pinned by a `.sha256` written only with `--write-checksum`.
+
+| File | Reference | Validator |
+|---|---|---|
+| `warmup-cases.json` | `warmup-reference.mjs` | `validate-warmup-cases.mjs` |
+| `deload-cases.json` | `deload-reference.mjs` | `validate-deload-cases.mjs` |
+| `personal-bests-cases.json` | `personal-bests-reference.mjs` | `validate-personal-bests-cases.mjs` |
+| `effort-cases.json` | `effort-reference.mjs` | `validate-effort-cases.mjs` |
+| `splits.json`, `split-picks-cases.json` | `split-picks-reference.mjs` | `validate-splits.mjs` (both checksums) |
+| `tape-sites.json` | (the table itself) | `validate-tape-sites.mjs` |
+
+**`splits.json` moved here** from `dugcanlift-site/lift/`, with 16 new routines
+(26 in 12 folders) and a top-level `splits` list (`folder`, `days: [from, to]`)
+that an older reader ignores; `v` stays 1. Its old routines are byte for byte
+what they were. LIFT web, LIFT iPhone and LIFT Android copy it with
+`splits.sha256`, as they copy `road-food.json`. Every exercise name and
+equipment is checked against `exercises.db` by the Swift kit's
+`StarterSplitLibraryTests`; the validator checks that every one of four gyms
+(full, home, dumbbells, bodyweight) gets a split for every week of 2 to 6 days.
+
+**Readings the spec left open, settled by the cases:**
+
+- Warm-up percentages are `W x n / 10` (n = 4, 6, 8), multiplied first, so no
+  binary fraction moves a step across a plate boundary. The spec's example line
+  (95, 185 for W 225) does not follow its own rule; the case says 90, 180.
+- A lighter week's weight is `floor(top x 9 / 10 / step) x step`: 10 by 5 is 5
+  (the spec's list said none; its formula says 5). 5 by 5 is none.
+- "No lighter week ended in the 28 days before today" reads as a gap of at least
+  28 days: ended 27 days ago, no suggestion; 28, a suggestion. A lighter week
+  ending after today is too soon.
+- Stall bests compare as hundredths, each rounded half away from zero first.
+- The 14 days ending today are today and the 13 before.
+- Records read weights rounded to 0.25 for every rule, volume included, and
+  compare and show volume as a whole number. A set may carry `warmup: true`,
+  and the rule (not the caller) leaves it out.
+- Effort and tape round half away from zero on the value's shortest decimal
+  string (the dough rule), so 10 - 7.3 is 2.7 in every build.
+
 # Road Food data
 
 | File | What it is |

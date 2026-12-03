@@ -105,3 +105,50 @@ final class ShoppingAddTests: XCTestCase {
         XCTAssertEqual(third.map(ShoppingList.addedItemText), ["eggs, 1.67"])
     }
 }
+
+/// `ShoppingList.build(portions:)`: several recipes at chosen servings, one
+/// aggregate, what "Add all to the list" adds (spec section 30).
+final class ShoppingPortionsTests: XCTestCase {
+
+    private var context: ModelContext!
+
+    override func setUpWithError() throws {
+        let container = try ModelContainer(
+            for: Recipe.self, RecipeIngredient.self, PlannedMeal.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        context = ModelContext(container)
+    }
+
+    override func tearDown() { context = nil }
+
+    private func recipe(_ name: String, servings: Double, lines: [String]) -> Recipe {
+        let recipe = Recipe(name: name, servings: servings)
+        context.insert(recipe)
+        for (order, line) in lines.enumerated() {
+            let ingredient = IngredientParser.parse(line, sortOrder: order)
+            context.insert(ingredient)
+            ingredient.recipe = recipe
+        }
+        return recipe
+    }
+
+    func testBuildPortionsEqualsOneRecipeBuild() {
+        let chili = recipe("Chili", servings: 4, lines: ["600 g Chicken thigh", "2 lemons", "Salt to taste"])
+        XCTAssertEqual(ShoppingList.build(portions: [(recipe: chili, servings: 6)]),
+                       ShoppingList.build(recipe: chili, servings: 6))
+    }
+
+    func testPortionsAggregateIntoOneSetOfLines() {
+        let turkey = recipe("Roast turkey", servings: 8, lines: ["4000 g turkey", "2 lemons"])
+        let sauce = recipe("Cranberry sauce", servings: 4, lines: ["340 g cranberries", "1 lemons"])
+        let lines = ShoppingList.build(portions: [(recipe: turkey, servings: 4), (recipe: sauce, servings: 8)])
+        XCTAssertEqual(lines.map(\.key), ["cranberries", "lemons", "turkey"])
+        XCTAssertEqual(lines.first { $0.key == "turkey" }?.amounts, ["g": 2000])
+        XCTAssertEqual(lines.first { $0.key == "cranberries" }?.amounts, ["g": 680])
+        XCTAssertEqual(lines.first { $0.key == "lemons" }?.amounts, [IngredientParser.countUnit: 3])
+    }
+
+    func testNoPortionsIsNoLines() {
+        XCTAssertEqual(ShoppingList.build(portions: []), [])
+    }
+}

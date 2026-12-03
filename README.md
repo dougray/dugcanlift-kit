@@ -88,6 +88,19 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 
 ## Changelog
 
+### 1.22.0 — Cook week tools (in progress)
+
+Additive. Spec: LIFT superproject `docs/superpowers/specs/2026-12-02-cook-fill-week-drag-collections-duplicate-design.md`; plan `docs/superpowers/plans/2026-12-02-cook-fill-week-drag-collections-duplicate.md` (K1-K3). The Train spec's kit work joins this release.
+
+- **`FillWeek`**: `suggest(_:)`, a plain greedy one-pass search from the person's own recipes toward a day's goal (equal share of what is left per empty slot, four figures as a share of the goal, servings 0.5 to 2, once a day and twice a week, meal-word tags steer slots, the chip filters), and `summary(_:)`, the review's lines. It takes plain values (`PlanDayTotals.Figures`), so each app passes the figures day totals already read. Never says best, optimal or a percentage.
+- **`CopyName.next(_:existing:)`**: "Turkey chili copy", "Turkey chili copy 2", ignoring case; a copy of a copy is numbered, not "copy copy".
+- **`Recipe.duplicated(name:)`** and **`Routine.duplicated(name:)`**: new ids for the record and every row under it, `createdAt` now, every other stored field copied; the routine's returns the old-to-new exercise and set id maps so an app can re-key its side-cars. Methods, not stored properties.
+- **`ShoppingList.build(portions:)`**: several recipes at chosen servings as one aggregate, what "Add all to the list" adds; `build(recipe:servings:)` is now one portion of it.
+- **`cook/web/`**: `fill-week.js` (`LiftFillWeek`, needs `tags.js`) and `copy-name.js` (`LiftCopyName`), listed in `cook-files.sha256`.
+- **`data/fill-week-cases.json`** (34 cases) and **`data/copy-name-cases.json`** (26), hand-written, validated against the web files.
+
+**No schema change.**
+
 ### 1.21.0 — aisles, Cook mode, tags, photo import
 
 Additive. Spec: LIFT superproject `docs/superpowers/specs/2026-11-11-recipe-features-from-recime-design.md`; plan `docs/superpowers/plans/2026-11-30-recime-features.md` (K1-K3).

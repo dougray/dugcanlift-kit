@@ -88,9 +88,11 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 
 ## Changelog
 
-### 1.22.0 — Cook week tools (in progress)
+### 1.22.0 — Cook week tools, Train tools (in progress)
 
-Additive. Spec: LIFT superproject `docs/superpowers/specs/2026-12-02-cook-fill-week-drag-collections-duplicate-design.md`; plan `docs/superpowers/plans/2026-12-02-cook-fill-week-drag-collections-duplicate.md` (K1-K3). The Train spec's kit work joins this release.
+Additive, in two sections.
+
+**Cook.** Spec: LIFT superproject `docs/superpowers/specs/2026-12-02-cook-fill-week-drag-collections-duplicate-design.md`; plan `docs/superpowers/plans/2026-12-02-cook-fill-week-drag-collections-duplicate.md` (K1-K3).
 
 - **`FillWeek`**: `suggest(_:)`, a plain greedy one-pass search from the person's own recipes toward a day's goal (equal share of what is left per empty slot, four figures as a share of the goal, servings 0.5 to 2, once a day and twice a week, meal-word tags steer slots, the chip filters), and `summary(_:)`, the review's lines. It takes plain values (`PlanDayTotals.Figures`), so each app passes the figures day totals already read. Never says best, optimal or a percentage.
 - **`CopyName.next(_:existing:)`**: "Turkey chili copy", "Turkey chili copy 2", ignoring case; a copy of a copy is numbered, not "copy copy".
@@ -98,6 +100,19 @@ Additive. Spec: LIFT superproject `docs/superpowers/specs/2026-12-02-cook-fill-w
 - **`ShoppingList.build(portions:)`**: several recipes at chosen servings as one aggregate, what "Add all to the list" adds; `build(recipe:servings:)` is now one portion of it.
 - **`cook/web/`**: `fill-week.js` (`LiftFillWeek`, needs `tags.js`) and `copy-name.js` (`LiftCopyName`), listed in `cook-files.sha256`.
 - **`data/fill-week-cases.json`** (34 cases) and **`data/copy-name-cases.json`** (26), hand-written, validated against the web files.
+
+**Train.** Spec: LIFT superproject `docs/superpowers/specs/2026-12-02-train-from-alpha-progression-design.md`; plan `docs/superpowers/plans/2026-12-02-train-from-alpha-progression.md` (K0, K1, K3, K5).
+
+- **`WarmupRamp`**: the bar x 10, then 40/60/80% for 5/3/2, each rounded down to what the gym can make (the caller's `roundDown`), never a repeat; `line` reads "Warmups for 225 lb: 45 x 10 · 90 x 5 · 135 x 3 · 180 x 2".
+- **`DeloadRule`**: when to suggest a lighter week (2 or more eligible lifts, at least half of them, with no new best estimated max in 3 sessions; snooze and a 28-day gap), its words, `weight(top:step:)` (about 10% less, to the step), `sets` (half, rounded up) and the next-weight `line`.
+- **`PersonalBests`**: heaviest, most reps at a weight, most volume after a workout; warm-ups (`LoggedSet.isWarmup`) and zero-rep sets never read; ties are not records; a first session has none.
+- **`Effort`** and **`EffortScale`**: RPE or RIR (10 - RPE) as text, `@8` / `RIR 2`, labels, and the RPE stored from a typed RIR. Storage and every format stay RPE.
+- **`StarterSplitPicker`**: the strength splits in `data/splits.json` and those that fit a number of days a week and the equipment not owned; needs derived from the exercises.
+- **`TapeSite`**: the 13 tape sites in order, with labels, `tm` wire codes and backup names (the raw value); inches to 0.01.
+- **`WireDay.tm`**: SHARE-FORMAT tape, code to inches, read leniently (a malformed `tm` drops only itself; an unknown code or a value not above 0 drops only that entry). Encoded after `o`, omitted when nil.
+- **`data/splits.json`** moves here from `dugcanlift-site/lift/` with its checksum: 16 new routines (26 in 12 folders) and a `splits` list; every name checked against `exercises.db`. The copies are LIFT web, LIFT iPhone and LIFT Android.
+- **Fixtures** (hand-written, each with a reference and a validator): `warmup-cases.json`, `deload-cases.json`, `personal-bests-cases.json`, `effort-cases.json`, `split-picks-cases.json`, `tape-sites.json`.
+- Item 28's "Copy a routine in" uses the Cook section's `Routine.duplicated(name:)` and `CopyName.next(_:existing:)`; nothing new.
 
 **No schema change.**
 

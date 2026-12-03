@@ -145,6 +145,52 @@ and ASCII digits) and trim again; then the first of "base copy", "base copy 2",
 | `dugcanlift-site` | `lift/fixtures/` |
 | `dugcanlift-coach` | `coach/fixtures/` |
 
+## Train tools: warm-ups, lighter weeks, records, effort, splits, tape
+
+Case tables every Train build is tested against: the Swift and Kotlin kits and
+LIFT web (Coach web too for `effort` and tape). Spec: LIFT superproject
+`docs/superpowers/specs/2026-12-02-train-from-alpha-progression-design.md`,
+"Shared rules"; plan `docs/superpowers/plans/2026-12-02-train-from-alpha-progression.md`, K0 and K5.
+Each is written by hand, checked by its validator against a plain-JavaScript
+reference here (the web builds port the reference into their own files), and
+pinned by a `.sha256` written only with `--write-checksum`.
+
+| File | Reference | Validator |
+|---|---|---|
+| `warmup-cases.json` | `warmup-reference.mjs` | `validate-warmup-cases.mjs` |
+| `deload-cases.json` | `deload-reference.mjs` | `validate-deload-cases.mjs` |
+| `personal-bests-cases.json` | `personal-bests-reference.mjs` | `validate-personal-bests-cases.mjs` |
+| `effort-cases.json` | `effort-reference.mjs` | `validate-effort-cases.mjs` |
+| `splits.json`, `split-picks-cases.json` | `split-picks-reference.mjs` | `validate-splits.mjs` (both checksums) |
+| `tape-sites.json` | (the table itself) | `validate-tape-sites.mjs` |
+
+**`splits.json` moved here** from `dugcanlift-site/lift/`, with 16 new routines
+(26 in 12 folders) and a top-level `splits` list (`folder`, `days: [from, to]`)
+that an older reader ignores; `v` stays 1. Its old routines are byte for byte
+what they were. LIFT web, LIFT iPhone and LIFT Android copy it with
+`splits.sha256`, as they copy `road-food.json`. Every exercise name and
+equipment is checked against `exercises.db` by the Swift kit's
+`StarterSplitLibraryTests`; the validator checks that every one of four gyms
+(full, home, dumbbells, bodyweight) gets a split for every week of 2 to 6 days.
+
+**Readings the spec left open, settled by the cases:**
+
+- Warm-up percentages are `W x n / 10` (n = 4, 6, 8), multiplied first, so no
+  binary fraction moves a step across a plate boundary. The spec's example line
+  (95, 185 for W 225) does not follow its own rule; the case says 90, 180.
+- A lighter week's weight is `floor(top x 9 / 10 / step) x step`: 10 by 5 is 5
+  (the spec's list said none; its formula says 5). 5 by 5 is none.
+- "No lighter week ended in the 28 days before today" reads as a gap of at least
+  28 days: ended 27 days ago, no suggestion; 28, a suggestion. A lighter week
+  ending after today is too soon.
+- Stall bests compare as hundredths, each rounded half away from zero first.
+- The 14 days ending today are today and the 13 before.
+- Records read weights rounded to 0.25 for every rule, volume included, and
+  compare and show volume as a whole number. A set may carry `warmup: true`,
+  and the rule (not the caller) leaves it out.
+- Effort and tape round half away from zero on the value's shortest decimal
+  string (the dough rule), so 10 - 7.3 is 2.7 in every build.
+
 # Road Food data
 
 | File | What it is |

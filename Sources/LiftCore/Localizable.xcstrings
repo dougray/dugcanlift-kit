@@ -835,7 +835,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fermentación: toda la noche en el refrigerador, unas 24 horas"
+            "value" : "Fermentación: de un día para otro en el refrigerador, unas 24 horas"
           }
         }
       }
@@ -1268,7 +1268,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Otros"
+            "value" : "Otro"
           }
         }
       }
@@ -1284,7 +1284,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Toda la noche"
+            "value" : "De un día para otro"
           }
         }
       }
@@ -1702,7 +1702,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Esta receta aún no tiene pasos."
+            "value" : "Esta receta todavía no tiene pasos."
           }
         }
       }

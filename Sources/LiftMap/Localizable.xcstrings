@@ -254,7 +254,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Datos de OpenStreetMap, desde OpenFreeMap"
+            "value" : "Datos de OpenStreetMap de OpenFreeMap"
           }
         }
       }
@@ -336,7 +336,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Volver a intentar"
+            "value" : "Intentar otra vez"
           }
         }
       }

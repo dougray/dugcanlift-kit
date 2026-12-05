@@ -28,16 +28,16 @@ public enum ShoppingAisle: String, CaseIterable, Codable, Sendable {
     /// The heading, approved 2026-11-30. "Pantry" without the spec's parenthesis.
     public var title: String {
         switch self {
-        case .produce: return "Produce"
-        case .meat: return "Meat & seafood"
-        case .dairy: return "Dairy & eggs"
-        case .bakery: return "Bakery"
-        case .frozen: return "Frozen"
-        case .canned: return "Canned & jarred"
-        case .pantry: return "Pantry"
-        case .spices: return "Spices"
-        case .drinks: return "Drinks"
-        case .other: return "Other"
+        case .produce: return kitText("Produce")
+        case .meat: return kitText("Meat & seafood")
+        case .dairy: return kitText("Dairy & eggs")
+        case .bakery: return kitText("Bakery")
+        case .frozen: return kitText("Frozen")
+        case .canned: return kitText("Canned & jarred")
+        case .pantry: return kitText("Pantry")
+        case .spices: return kitText("Spices")
+        case .drinks: return kitText("Drinks")
+        case .other: return kitText("Other")
         }
     }
 

@@ -53,8 +53,8 @@ public enum WarmupRamp {
     /// "Warmups for 225 lb: 45 x 10 · 90 x 5 · 135 x 3 · 180 x 2", or nil for no ramp.
     public static func line(_ steps: [Step], working: Double, unit: String) -> String? {
         guard !steps.isEmpty else { return nil }
-        return "Warmups for \(TrainText.number(working)) \(unit): "
-            + steps.map { "\(TrainText.number($0.weight)) x \($0.reps)" }.joined(separator: " · ")
+        let ramp = steps.map { "\(TrainText.number($0.weight)) x \($0.reps)" }.joined(separator: " · ")
+        return kitText("Warmups for \(TrainText.number(working)) \(unit): \(ramp)")
     }
 }
 

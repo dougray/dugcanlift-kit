@@ -7,6 +7,13 @@ import LiftMapCore
 /// rules in it that decide what is downloaded again.
 final class MapsSectionTests: XCTestCase {
 
+    /// The kit's words are compared in English, byte for byte as every build's
+    /// fixtures hold them, whatever language the Mac running the tests is in.
+    override func setUp() {
+        super.setUp()
+        KitLanguage.pinned = "en"
+    }
+
     private func area(from plan: StreetAreaPlan) -> StreetArea {
         StreetArea(id: UUID(), name: "x", detail: plan.detail, detailKm: plan.detailKm,
                    downloadedAt: Date(), bytes: 0)
@@ -40,6 +47,17 @@ final class MapsSectionTests: XCTestCase {
 
     func testAnAreaIsNamedByItsCentreAndNothingLookedUp() {
         XCTAssertEqual(MapsSection.name(around: (39.7392, -104.9903)), "Streets around 39.74, -104.99")
+    }
+
+    /// LiftMap reads its own catalog: the Maps section and its sheet in Spanish.
+    func testTheMapsWordsReadInSpanish() throws {
+        try XCTSkipUnless(liftMapHasSpanish, "swift test on this toolchain does not compile String Catalogs")
+        KitLanguage.pinned = "es"
+        defer { KitLanguage.pinned = "en" }
+        XCTAssertEqual(MapsSection.footer,
+                       "Las calles se dibujan a partir de las áreas que descargas. No se envía nada mientras miras un mapa.")
+        XCTAssertEqual(MapsSection.name(around: (39.7392, -104.9903)), "Calles alrededor de 39.74, -104.99")
+        XCTAssertTrue(StreetsSheet.sizeText(bytes: 40_000_000).hasPrefix("Aproximadamente "))
     }
 
     func testTheGuardCanBeInstalledTwice() {

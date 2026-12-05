@@ -12,8 +12,8 @@ import SwiftUI
 /// single element, "Route"; while waiting it reads "Waiting for GPS…".
 public struct RouteCanvas: View {
 
-    public static let waitingText = "Waiting for GPS…"
-    public static let accessibilityName = "Route"
+    public static var waitingText: String { kitText("Waiting for GPS…") }
+    public static var accessibilityName: String { kitText("Route") }
 
     static func accessibilityText(pointCount: Int) -> String {
         pointCount < 2 ? waitingText : accessibilityName

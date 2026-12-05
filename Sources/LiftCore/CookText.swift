@@ -19,15 +19,15 @@ public enum RecipeText {
                             perServing: NutritionFacts?) -> String {
         var out = [title, CookFormat.servingsLabel(servings)]
         if !ingredients.isEmpty {
-            out += ["", "Ingredients"] + ingredients.map { "- \($0)" }
+            out += ["", kitText("Ingredients")] + ingredients.map { "- \($0)" }
         }
         if !steps.isEmpty {
-            out += ["", "Steps"] + steps.enumerated().map { "\($0.offset + 1). \($0.element)" }
+            out += ["", kitText("Steps")] + steps.enumerated().map { "\($0.offset + 1). \($0.element)" }
         }
         if let m = perServing, [m.calories, m.proteinG, m.carbsG, m.fatG].contains(where: { $0 != 0 }) {
             func n(_ v: Double) -> String { CookRounding.text(v, places: 0) }
-            out += ["", "Per serving: \(n(m.calories)) kcal, \(n(m.proteinG)) g protein, "
-                    + "\(n(m.carbsG)) g carbs, \(n(m.fatG)) g fat"]
+            let calories = n(m.calories), protein = n(m.proteinG), carbs = n(m.carbsG), fat = n(m.fatG)
+            out += ["", kitText("Per serving: \(calories) kcal, \(protein) g protein, \(carbs) g carbs, \(fat) g fat")]
         }
         return out.joined(separator: "\n")
     }
@@ -85,7 +85,7 @@ public enum ShoppingListText {
     /// A grouped section with a nil aisle prints an empty heading line, as the
     /// reference does; callers always name one ("Other" when nothing matched).
     public static func text(_ sections: [Section], grouped: Bool) -> String {
-        var out = ["Shopping list"]
+        var out = [kitText("Shopping list")]
         let indent = grouped ? "  " : ""
         for section in sections where !section.lines.isEmpty {
             if grouped { out.append(section.aisle ?? "") }
@@ -99,7 +99,7 @@ public enum ShoppingListText {
                 let tail = parts.isEmpty ? "" : ", \(parts.joined(separator: " + "))"
                 out.append("\(indent)[\(line.checked ? "x" : " ")] \(line.name)\(tail)")
                 if let note = line.note, !note.isEmpty {
-                    out.append("\(indent)    note: \(note)")
+                    out.append("\(indent)    " + kitText("note: \(note)"))
                 }
             }
         }

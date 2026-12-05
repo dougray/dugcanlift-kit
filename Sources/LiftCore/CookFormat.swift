@@ -16,7 +16,7 @@ public enum CookFormat {
     }
 
     public static func servingsLabel(_ value: Double) -> String {
-        value == 1 ? "1 serving" : "\(trimmed(value)) servings"
+        value == 1 ? kitText("1 serving") : kitText("\(trimmed(value)) servings")
     }
 
     /// Counts print bare — "2", not "2 x banana". See `IngredientParser.countUnit`.
@@ -32,8 +32,8 @@ public enum CookFormat {
     }
 
     public static func dayLabel(_ date: Date) -> String {
-        if Calendar.current.isDateInToday(date) { return "Today" }
-        if Calendar.current.isDateInTomorrow(date) { return "Tomorrow" }
+        if Calendar.current.isDateInToday(date) { return kitText("Today") }
+        if Calendar.current.isDateInTomorrow(date) { return kitText("Tomorrow") }
         let f = DateFormatter()
         f.dateFormat = "EEEE"
         return f.string(from: date)

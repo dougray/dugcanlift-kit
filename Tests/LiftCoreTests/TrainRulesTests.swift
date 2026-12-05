@@ -7,6 +7,13 @@ import CryptoKit
 /// this code), and each table against its `.sha256`.
 final class TrainRulesTests: XCTestCase {
 
+    /// The kit's words are compared in English, byte for byte as every build's
+    /// fixtures hold them, whatever language the Mac running the tests is in.
+    override func setUp() {
+        super.setUp()
+        KitLanguage.pinned = "en"
+    }
+
     private func data(_ name: String) throws -> Data { try Data(contentsOf: DoughTests.dataURL(name)) }
 
     private func assertChecksum(_ json: String, _ sha: String, file: StaticString = #filePath, line: UInt = #line) throws {

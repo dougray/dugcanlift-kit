@@ -61,21 +61,21 @@ public enum PersonalBests {
 
             let top = today.map(\.weight).max() ?? 0
             if let before = earlier.map(\.weight).max(), before > 0, top > before {
-                lines.append("Heaviest: \(TrainText.number(top)) \(unit) (was \(TrainText.number(before)) \(unit))")
+                lines.append(kitText("Heaviest: \(TrainText.number(top)) \(unit) (was \(TrainText.number(before)) \(unit))"))
             }
 
             let shared = Set(today.map(\.weight)).filter { w in earlier.contains { $0.weight == w } }.sorted(by: >)
             for w in shared {
                 let now = most(today, at: w), was = most(earlier, at: w)
                 guard now > was else { continue }
-                lines.append(w == 0 ? "Most reps: \(now) (was \(was))"
-                             : "Most reps at \(TrainText.number(w)) \(unit): \(now) (was \(was))")
+                lines.append(w == 0 ? kitText("Most reps: \(String(now)) (was \(String(was)))")
+                             : kitText("Most reps at \(TrainText.number(w)) \(unit): \(String(now)) (was \(String(was)))"))
                 break
             }
 
             let v = volume(today), vBefore = days.map(volume).max() ?? 0
             if vBefore > 0, v > vBefore {
-                lines.append("Most volume: \(TrainText.whole(v)) \(unit) (was \(TrainText.whole(vBefore)) \(unit))")
+                lines.append(kitText("Most volume: \(TrainText.whole(v)) \(unit) (was \(TrainText.whole(vBefore)) \(unit))"))
             }
             return lines.isEmpty ? nil : Result(title: lift.title, lines: lines)
         }

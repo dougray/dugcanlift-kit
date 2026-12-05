@@ -61,14 +61,15 @@ public enum PlanDayTotals {
         func of(_ figure: KeyPath<Figures, Double>, _ unit: String) -> String {
             let total = round(sum[keyPath: figure])
             guard let usableGoal else { return "\(total)\(unit)" }
-            return "\(total) of \(round(usableGoal[keyPath: figure]))\(unit)"
+            return kitText("\(total) of \(round(usableGoal[keyPath: figure]))") + unit
         }
 
         var first = of(\.calories, " kcal")
         if covered.count < meals.count {
-            first += " · from \(covered.count) of \(meals.count) meals"
+            first += " · " + kitText("from \(covered.count) of \(meals.count) meals")
         }
-        return [first, "Protein \(of(\.proteinG, " g")) · Carbs \(of(\.carbsG, " g")) · Fat \(of(\.fatG, " g"))"]
+        let protein = of(\.proteinG, " g"), carbs = of(\.carbsG, " g"), fat = of(\.fatG, " g")
+        return [first, kitText("Protein \(protein) · Carbs \(carbs) · Fat \(fat)")]
     }
 
     private static func finite(_ v: Double) -> Double { v.isFinite ? v : 0 }

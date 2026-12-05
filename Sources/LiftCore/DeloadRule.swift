@@ -45,7 +45,7 @@ public enum DeloadRule {
     public static let lengthDays = 7, snoozeDays = 14, gapDays = 28, stallSessions = 3
     private static let eligibleSessions = 4, recentDays = 14
 
-    public static let title = "A lighter week?"
+    public static var title: String { kitText("A lighter week?") }
 
     /// A lighter week to suggest, or nil.
     ///
@@ -75,8 +75,8 @@ public enum DeloadRule {
         }.map(\.name)
         guard stalled.count >= 2, stalled.count * 2 >= eligible.count else { return nil }
         return Suggestion(stalled: stalled, lines: [
-            "\(names(stalled)) haven't beaten their best in \(stallSessions) sessions.",
-            "A lighter week is about 10% less weight and half the sets, for \(lengthDays) days.",
+            kitText("\(names(stalled)) haven't beaten their best in \(stallSessions) sessions."),
+            kitText("A lighter week is about 10% less weight and half the sets, for \(lengthDays) days."),
         ])
     }
 
@@ -92,17 +92,19 @@ public enum DeloadRule {
 
     /// "Lighter week: 165 lb, 2 sets of 8. About 10% under 185 lb."
     public static func line(weight: Double, from: Double, sets: Int, reps: Int, unit: String) -> String {
-        "Lighter week: \(TrainText.number(weight)) \(unit), \(sets) \(sets == 1 ? "set" : "sets") of \(reps). "
-            + "About 10% under \(TrainText.number(from)) \(unit)."
+        // One sentence for the catalog, so a translation can reorder it.
+        // swiftlint:disable:next line_length
+        kitText("Lighter week: \(TrainText.number(weight)) \(unit), \(sets == 1 ? kitText("\(sets) set") : kitText("\(sets) sets")) of \(reps). About 10% under \(TrainText.number(from)) \(unit).")
     }
 
     private static func hundredths(_ v: Double) -> Double { (v * 100).rounded() }
 
     private static func names(_ list: [String]) -> String {
         switch list.count {
-        case 0...2: return list.joined(separator: " and ")
-        case 3: return "\(list[0]), \(list[1]) and \(list[2])"
-        default: return "\(list[0]), \(list[1]) and \(list.count - 2) more"
+        case 0, 1: return list.joined()
+        case 2: return kitText("\(list[0]) and \(list[1])")
+        case 3: return kitText("\(list[0]), \(list[1]) and \(list[2])")
+        default: return kitText("\(list[0]), \(list[1]) and \(list.count - 2) more")
         }
     }
 }

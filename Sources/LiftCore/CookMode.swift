@@ -16,7 +16,7 @@ import Foundation
 /// - Numbers written inside a step never scale.
 public struct CookMode: Equatable, Sendable {
 
-    public static let noSteps = "This recipe has no steps yet."
+    public static var noSteps: String { kitText("This recipe has no steps yet.") }
 
     /// A recipe's servings below this is "not set", read as 1. `Recipe.init`
     /// stores a blank or 0 as 0.0001 (so `ShoppingList` never divides by
@@ -45,7 +45,7 @@ public struct CookMode: Equatable, Sendable {
     /// The step on screen; nil when the recipe has none.
     public var step: String? { hasSteps ? steps[index] : nil }
     /// "Step 3 of 8"; empty when there are no steps.
-    public var stepLabel: String { hasSteps ? "Step \(index + 1) of \(steps.count)" : "" }
+    public var stepLabel: String { hasSteps ? kitText("Step \(index + 1) of \(steps.count)") : "" }
     public var factor: Double { servings / recipeServings }
 
     public mutating func next() { if canGoNext { index += 1 } }

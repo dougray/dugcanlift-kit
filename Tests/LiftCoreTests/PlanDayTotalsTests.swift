@@ -8,6 +8,13 @@ import CryptoKit
 /// `plan-day-totals-reference.mjs`, never generated from this code.
 final class PlanDayTotalsTests: XCTestCase {
 
+    /// The kit's words are compared in English, byte for byte as every build's
+    /// fixtures hold them, whatever language the Mac running the tests is in.
+    override func setUp() {
+        super.setUp()
+        KitLanguage.pinned = "en"
+    }
+
     struct Fixture: Decodable {
         let cases: [Case]
 

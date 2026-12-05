@@ -3,6 +3,9 @@ import PackageDescription
 
 let package = Package(
     name: "LiftKit",
+    // The words the kit shows are English, with a Spanish table beside them
+    // (`Localizable.xcstrings` in LiftCore and LiftMap). See `KitLanguage`.
+    defaultLocalization: "en",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         // No GRDB, no database files: the LIFT widget extension links this
@@ -24,7 +27,7 @@ let package = Package(
         .package(url: "https://github.com/maplibre/maplibre-gl-native-distribution", exact: "7.1.0"),
     ],
     targets: [
-        .target(name: "LiftCore"),
+        .target(name: "LiftCore", resources: [.process("Localizable.xcstrings")]),
         .target(
             name: "LiftReference",
             dependencies: [
@@ -56,7 +59,8 @@ let package = Package(
                 // build; there RouteMap draws the plain line.
                 .product(name: "MapLibre", package: "maplibre-gl-native-distribution",
                          condition: .when(platforms: [.iOS])),
-            ]
+            ],
+            resources: [.process("Localizable.xcstrings")]
         ),
         .target(name: "LiftPhotoText", dependencies: ["LiftCore"]),
         .testTarget(

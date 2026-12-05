@@ -88,6 +88,34 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 
 ## Changelog
 
+### Unreleased — Spanish
+
+Spec: LIFT superproject `docs/superpowers/specs/2026-12-05-languages-design.md`
+and its Spanish glossary, which every build translates from.
+
+- **String Catalogs.** LiftCore and LiftMap each carry a `Localizable.xcstrings`
+  (`defaultLocalization: "en"`), so LiftCore now has a resource bundle; no new
+  dependency. Every word the kit shows, shares or prints reads from it. English
+  is byte for byte what it was.
+- **Spanish, first pass, every entry Needs Review** until one of Doug's testers
+  has read it. 123 keys.
+- **`KitLanguage`** follows the app around the kit
+  (`Bundle.main.preferredLocalizations`), so the iPhone's per-app Language
+  setting reaches the kit's words, and an app with no Spanish of its own never
+  shows a Spanish kit line. Tests that compare the kit's English with a fixture
+  pin `KitLanguage.pinned = "en"`.
+- `DoughStyles.all`, `DoughStyles.steps`, `CookMode.noSteps`,
+  `DeloadRule.title`, `RouteCanvas.waitingText` and `accessibilityName` are
+  computed rather than stored, so no value keeps the language first asked for.
+  Source compatible.
+- **Left English:** a saved dough recipe's ingredient words (`IngredientParser`
+  reads them back and the aisle table matches them), `CopyName`'s "copy" and
+  "Untitled" (a stored name, pinned across three builds), RPE/RIR, unit symbols,
+  and the OpenStreetMap attribution.
+- To check the catalogs hold every key the code asks for, build with
+  `swift build -Xswiftc -emit-localized-strings` and compare the keys in the
+  targets' `.stringsdata` files with the catalogs'.
+
 ### 1.22.0 — Cook week tools, Train tools
 
 Additive, in two sections.

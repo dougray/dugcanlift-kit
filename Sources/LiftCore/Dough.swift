@@ -331,7 +331,7 @@ public enum DoughFormula {
 
     /// "6 pieces · 425 g each · 2,550 g of dough".
     public static func summary(_ input: DoughInput, unit: DoughUnit) -> String {
-        let pieces = kitText("\(input.pieces) pieces")
+        let pieces = (input.pieces == 1 ? kitText("\(input.pieces) piece") : kitText("\(input.pieces) pieces"))
         let each = amountText(input.pieceGrams, unit: unit, isYeast: false)
         let total = amountText(input.totalGrams, unit: unit, isYeast: false)
         return kitText("\(pieces) · \(each) each · \(total) of dough")

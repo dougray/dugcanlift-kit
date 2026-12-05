@@ -50,6 +50,17 @@ package enum KitLanguage {
         resource.locale = locale(for: localization)
         return String(localized: resource)
     }
+
+    /// Whether `bundle` holds a compiled Spanish catalog. `swift test` on
+    /// Xcode 26 copies a String Catalog without compiling it; Xcode 27 and
+    /// every xcodebuild compile it. English never depends on this: a key
+    /// reads as the English it was written in.
+    package static func hasSpanish(_ bundle: Bundle) -> Bool {
+        bundle.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: "es") != nil
+    }
+
+    /// LiftCore's own catalog was compiled.
+    package static var liftCoreHasSpanish: Bool { hasSpanish(.module) }
 }
 
 /// A line of LiftCore's own text, from its catalog.

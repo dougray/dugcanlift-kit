@@ -202,7 +202,7 @@ public enum FillWeek {
         if n > 0 {
             var days: [String] = []
             for pick in result.picks where !days.contains(pick.day) { days.append(pick.day) }
-            lines.append(kitText("Suggested \(kitText("\(n) meals")) for \(kitText("\(days.count) days"))."))
+            lines.append(kitText("Suggested \(n == 1 ? kitText("\(n) meal") : kitText("\(n) meals")) for \(days.count == 1 ? kitText("\(days.count) day") : kitText("\(days.count) days"))."))
         } else if result.slotsAsked == 0 {
             lines.append(kitText("Nothing to suggest: every meal you picked is already planned."))
         } else {
@@ -210,19 +210,19 @@ public enum FillWeek {
         }
         let e = result.leftNoRecipe
         if e > 0 {
-            lines.append(kitText("\(e) meals left empty: no recipe was left for them."))
+            lines.append((e == 1 ? kitText("\(e) meal left empty: no recipe was left for it.") : kitText("\(e) meals left empty: no recipe was left for them.")))
         }
         let g = result.leftGoalReached
         if g > 0 {
-            lines.append(kitText("\(g) meals left empty: their days already reach the calorie goal."))
+            lines.append((g == 1 ? kitText("\(g) meal left empty: its day already reaches the calorie goal.") : kitText("\(g) meals left empty: their days already reach the calorie goal.")))
         }
         let m = result.recipesWithoutMacros
         if m > 0 {
-            lines.append(kitText("\(m) recipes have no macros, so they were not used."))
+            lines.append((m == 1 ? kitText("\(m) recipe has no macros, so it was not used.") : kitText("\(m) recipes have no macros, so they were not used.")))
         }
         let s = result.daysSkipped
         if s > 0 {
-            lines.append(kitText("\(s) days before today were skipped."))
+            lines.append((s == 1 ? kitText("\(s) day before today was skipped.") : kitText("\(s) days before today were skipped.")))
         }
         return lines
     }

@@ -6,3 +6,6 @@ import LiftCore
 func kitText(_ key: String.LocalizationValue) -> String {
     KitLanguage.string(key, bundle: .module)
 }
+
+/// LiftMap's own catalog was compiled (see `KitLanguage.hasSpanish`).
+package var liftMapHasSpanish: Bool { KitLanguage.hasSpanish(.module) }

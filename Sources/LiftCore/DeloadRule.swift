@@ -94,7 +94,7 @@ public enum DeloadRule {
     public static func line(weight: Double, from: Double, sets: Int, reps: Int, unit: String) -> String {
         // One sentence for the catalog, so a translation can reorder it.
         // swiftlint:disable:next line_length
-        kitText("Lighter week: \(TrainText.number(weight)) \(unit), \(kitText("\(sets) sets")) of \(reps). About 10% under \(TrainText.number(from)) \(unit).")
+        kitText("Lighter week: \(TrainText.number(weight)) \(unit), \(sets == 1 ? kitText("\(sets) set") : kitText("\(sets) sets")) of \(reps). About 10% under \(TrainText.number(from)) \(unit).")
     }
 
     private static func hundredths(_ v: Double) -> Double { (v * 100).rounded() }

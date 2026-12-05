@@ -88,7 +88,7 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 
 ## Changelog
 
-### Unreleased — Spanish
+### 1.23.0 — Spanish
 
 Spec: LIFT superproject `docs/superpowers/specs/2026-12-05-languages-design.md`
 and its Spanish glossary, which every build translates from.

@@ -84,6 +84,16 @@ jobs:
         run: |
           node data/validate-dough-cases.mjs
           node data/validate-text-cases.mjs
+          node data/validate-plan-day-totals.mjs
+          node data/validate-aisles-cases.mjs
+          node data/validate-fill-week-cases.mjs
+          node data/validate-copy-name-cases.mjs
+          node data/validate-warmup-cases.mjs
+          node data/validate-deload-cases.mjs
+          node data/validate-personal-bests-cases.mjs
+          node data/validate-effort-cases.mjs
+          node data/validate-splits.mjs
+          node data/validate-tape-sites.mjs
           node --test data/dough-reference.test.mjs
 
       # recipes.json is derived from LiftReference's recipes.db for the builds
@@ -108,3 +118,13 @@ jobs:
       # checksum every app pins its copy of map/ to.
       - name: Map tests
         run: node --test map/*.test.mjs map/web/*.test.mjs
+
+      # The Cook rules both web apps copy (aisles, Cook mode, tags), and the
+      # checksum every app pins its copy of cook/web/ to.
+      - name: Cook web tests
+        run: node --test cook/web/*.test.mjs
+
+      # Photo import's shared files: the preparation numbers and vectors, the
+      # pictures, the web reader, and the checksum the copies pin.
+      - name: Photo import tests
+        run: node --test ocr/*.test.mjs ocr/web/*.test.mjs

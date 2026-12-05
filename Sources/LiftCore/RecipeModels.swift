@@ -109,6 +109,46 @@ public final class Recipe {
     }
 }
 
+// MARK: - Duplicate
+
+extension Recipe {
+    /// A copy to make a variation from (1.22.0): a new id, `createdAt` now,
+    /// `name`, and every other stored field copied, sources included, so the
+    /// credit stays with the variation. Each ingredient is a new row with a new
+    /// id and the same text, parse, grams, food reference, note and order.
+    ///
+    /// Nothing the app keeps beside a recipe travels: planned meals, shopping
+    /// ticks and lines, tags (an app side-car; copy them to the new id). When
+    /// this recipe is in a context the copy and its rows are inserted into that
+    /// context, unsaved; otherwise they are in none. A method, not a stored
+    /// property: no schema change.
+    public func duplicated(name: String) -> Recipe {
+        let copy = Recipe(name: name, steps: steps, sourceURL: sourceURL, sourceAuthor: sourceAuthor,
+                          nutritionPerServing: nutritionPerServing, nutritionIsEstimated: nutritionIsEstimated,
+                          sourceTranscript: sourceTranscript, createdAt: .now)
+        copy.servings = servings
+        copy.prepMinutes = prepMinutes
+        copy.cookMinutes = cookMinutes
+        copy.totalWeightGrams = totalWeightGrams
+        let context = modelContext
+        context?.insert(copy)
+        let rows = (ingredients ?? []).sorted { $0.sortOrder < $1.sortOrder }.map { line in
+            RecipeIngredient(rawText: line.rawText, item: line.item, qty: line.qty, unit: line.unit,
+                             grams: line.grams, foodRefID: line.foodRefID, isOptional: line.isOptional,
+                             note: line.note, sortOrder: line.sortOrder)
+        }
+        if let context {
+            for row in rows {
+                context.insert(row)
+                row.recipe = copy
+            }
+        } else {
+            copy.ingredients = rows
+        }
+        return copy
+    }
+}
+
 // MARK: - Ingredient
 
 @Model
@@ -169,8 +209,10 @@ public final class RecipeIngredient {
         // "2 <sentinel> eggs". It contains a NUL, so printing it looks like a
         // stray "count" rather than anything obviously wrong.
         // `CookFormat.amountsLabel` drops it the same way for the shopping
-        // list; this is the same rule for a single line.
-        let printedUnit = unit == IngredientParser.countUnit ? nil : unit
+        // list; this is the same rule for a single line. A count read back
+        // from a store is "" (see `IngredientParser.isCount`), and printing
+        // that would give "2  lemons".
+        let printedUnit = IngredientParser.isCount(unit) ? nil : unit
         // A digit run too long for a Double parses to infinity; the person's
         // own words are better than "inf g oats".
         if let qty, !qty.isFinite { return rawText }
@@ -331,12 +373,17 @@ public struct ShoppingListLine: Identifiable, Hashable {
     /// Raw strings for ingredients that never parsed. Shown as-is so nothing is
     /// silently dropped from the list.
     public let unparsed: [String]
+    /// The aisle the list groups this line under (1.21.0). Derived each time
+    /// the list is built, never stored: `ShoppingAisle.aisle(forKey:ingredients:)`.
+    public let aisle: ShoppingAisle
 
-    public init(key: String, displayName: String, amounts: [String: Double], unparsed: [String]) {
+    public init(key: String, displayName: String, amounts: [String: Double], unparsed: [String],
+                aisle: ShoppingAisle = .other) {
         self.key = key
         self.displayName = displayName
         self.amounts = amounts
         self.unparsed = unparsed
+        self.aisle = aisle
     }
 
     public var isCheckedKey: String { key }
@@ -360,17 +407,28 @@ public enum ShoppingList {
     /// adds. The same aggregate as the plan's list, so a recipe added at two
     /// servings gives exactly the lines a meal planned at two servings does.
     public static func build(recipe: Recipe, servings: Double) -> [ShoppingListLine] {
-        aggregate([(recipe: recipe, servings: servings)])
+        build(portions: [(recipe: recipe, servings: servings)])
+    }
+
+    /// Several recipes, each at its own number of servings, as one set of
+    /// lines: what "Add all to the list" adds (1.22.0). The same aggregate as
+    /// the plan's list and "Add ingredients", so a recipe here gives exactly
+    /// the lines it would there.
+    public static func build(portions: [(recipe: Recipe, servings: Double)]) -> [ShoppingListLine] {
+        aggregate(portions)
     }
 
     /// The text an added item is stored as: "Chicken thigh, 600 g". A line
     /// with no amounts is its name alone, which for a line that never parsed
     /// is the raw text as written. Unparsed text under a parsed name follows
-    /// the amounts, joined with " + ", as `ShoppingListText` prints it, so
-    /// nothing the recipe said is dropped.
+    /// the amounts, joined with " + ", exactly as `ShoppingListText` prints
+    /// it: unparsed text that only repeats the name is left out there and
+    /// here, so the list and an added line never read differently.
     public static func addedItemText(_ line: ShoppingListLine) -> String {
         guard !line.amounts.isEmpty else { return line.displayName }
-        let parts = [ShoppingAmountFormat.label(line.amounts)] + line.unparsed
+        let name = ShoppingListText.folded(line.displayName)
+        let parts = [ShoppingAmountFormat.label(line.amounts)]
+            + line.unparsed.filter { ShoppingListText.folded($0) != name }
         return "\(line.displayName), \(parts.joined(separator: " + "))"
     }
 
@@ -380,6 +438,7 @@ public enum ShoppingList {
         var amounts: [String: [String: Double]] = [:]
         var names: [String: String] = [:]
         var unparsed: [String: [String]] = [:]
+        var sources: [String: [RecipeIngredient]] = [:]
 
         for (recipe, servings) in portions {
             let factor = servings / max(recipe.servings, 0.0001)
@@ -389,9 +448,13 @@ public enum ShoppingList {
                 let key = name.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !key.isEmpty else { continue }
                 names[key] = names[key] ?? name
+                sources[key, default: []].append(ingredient)
 
                 if let qty = ingredient.qty, let unit = ingredient.unit {
-                    amounts[key, default: [:]][unit, default: 0] += qty * factor
+                    // A stored count reads back as "": one key for both, so a
+                    // saved "2 lemons" and a fresh "3 lemons" are one line of 5.
+                    let bucket = IngredientParser.isCount(unit) ? IngredientParser.countUnit : unit
+                    amounts[key, default: [:]][bucket, default: 0] += qty * factor
                 } else {
                     unparsed[key, default: []].append(ingredient.rawText)
                 }
@@ -403,7 +466,8 @@ public enum ShoppingList {
                 key: key,
                 displayName: names[key] ?? key,
                 amounts: amounts[key] ?? [:],
-                unparsed: unparsed[key] ?? []
+                unparsed: unparsed[key] ?? [],
+                aisle: ShoppingAisle.aisle(forKey: key, ingredients: sources[key] ?? [])
             )
         }
     }

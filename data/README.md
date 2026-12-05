@@ -13,6 +13,7 @@ the values the spec left to the builder are in its plan,
 |---|---|
 | `dough-cases.json` | The Dough tool's style table, yeast types, fermentations, step wording, and the cases with every shown string. |
 | `recipe-text-cases.json` | A recipe's Share/Print text. |
+| `plan-day-totals-cases.json` | A planned day's calorie and macro lines in Cook → Plan (spec `2026-11-30-plan-day-totals-design.md`): sums of the meals that have nutrition, half-up once, no grouping, "from N of M meals" when some lack it. Reference `plan-day-totals-reference.mjs`. |
 | `shopping-text-cases.json` | The shopping list's Share/Print text, with aisles given rather than matched. |
 | `*.sha256` | The checksum of each, written by its validator with `--write-checksum`, never by hand. |
 | `dough-reference.mjs`, `cook-text-reference.mjs` | The rules in plain JavaScript. No app imports them; the validators refuse a fixture they disagree with. |
@@ -33,6 +34,162 @@ the values the spec left to the builder are in its plan,
   left out rather than saved as "0 g water".
 - Shopping amounts use `ShoppingAmountFormat` (two decimals, a count bare, units
   sorted, " + " between). No text has a trailing newline.
+
+## Shopping aisles
+
+`aisles-cases.json` is the case table every build's aisle matcher is tested
+against: `ShoppingAisle` in the Swift and Kotlin kits, and `cook/web/aisles.js`,
+which LIFT web and Coach web copy byte for byte. Spec: LIFT superproject
+`docs/superpowers/specs/2026-11-11-recipe-features-from-recime-design.md`,
+section 3; plan `docs/superpowers/plans/2026-11-30-recime-features.md`, K1.
+
+The cases were written by hand before any matcher existed. When a matcher
+disagrees with one, the table is what changes, never the case. Validate with
+`node data/validate-aisles-cases.mjs`; write the checksum only with
+`--write-checksum` from a clean run.
+
+| Kind | Input | How a build runs it |
+|---|---|---|
+| `name` | a parsed item name, with `unit` when the case gives one | the matcher, on the name and unit as given |
+| `note` | an item exactly as `IngredientParser` leaves it, note and all ("cream cheese, softened") | the same |
+| `noItem` | a whole ingredient line that does not parse; the validator checks `ingredient-lines.json` lists it as unparsed | parse it, build the shopping list, and the line's aisle is `other` |
+| `added` | a shopping-list line as typed | the build's added-line rule must read `reads` (`{item, unit}`, or `null`) from it, and the aisle must follow |
+
+**The rule.** A unit of `can`, `cans`, `jar`, `jars`, `tin` or `tins` is
+Canned & jarred, checked first. Otherwise the name is NFC-normalized,
+lowercased and split on `[^\p{L}\p{N}]+`. A table phrase matches a contiguous
+run of those words, an input word matching a table word when equal or equal
+after dropping a trailing `s` or `es`. The match with the most words wins; ties
+go to the one that starts latest (the head noun of "chicken stock" is "stock").
+No match is Other. "Other is fine, a wrong aisle is not": a word that could
+mean two aisles ("beans", "tuna", "peppers") stays out of the table.
+
+**A derived line** (from the plan's meals) takes the aisle of its key when any
+ingredient behind it had a parsed item, and Canned & jarred when any had a can
+or jar unit; a line with no parsed item is Other.
+
+**An added line** is read in two steps, the first that finds something:
+
+1. `IngredientParser` on the whole text: its item and unit ("2 lemons").
+2. The shape "Add ingredients" writes, `Name, amounts` ("Chicken thigh, 600 g",
+   `ShoppingList.addedItemText`): the text before the first comma, trimmed of
+   spaces, is the item, when the parser reads a quantity from the rest put in
+   front of it ("600 g Chicken thigh"); the unit is the one that parse finds.
+
+Neither finds anything ("paper towels", "milk", "Salt, to taste"): Other. Step 2
+exists because `IngredientParser` reads a quantity only at the start of a line,
+so step 1 alone would file every line Add ingredients writes under Other.
+
+**The copies** (`aisles-cases.json` and `aisles-cases.sha256`, always together):
+
+| Repo | Path |
+|---|---|
+| `dugcanlift-kit-android` | `liftcore/src/test/resources/fixtures/` |
+| `dugcanlift-site` | `lift/fixtures/` |
+| `dugcanlift-coach` | `coach/fixtures/` |
+
+## Cook week tools: Fill my week and copy names
+
+Two case tables every Cook build is tested against: `FillWeek` and `CopyName` in
+the Swift and Kotlin kits, and `cook/web/fill-week.js` and `cook/web/copy-name.js`,
+which LIFT web and Coach web copy byte for byte. Spec: LIFT superproject
+`docs/superpowers/specs/2026-12-02-cook-fill-week-drag-collections-duplicate-design.md`,
+sections 19 and 31; plan `docs/superpowers/plans/2026-12-02-cook-fill-week-drag-collections-duplicate.md`, K1.
+
+| File | What it is |
+|---|---|
+| `fill-week-cases.json` | Fill my week: each case is the search's input (`today`, `days`, `slots`, `goal`, `chip`, `recipes`, `planned`) and `expect: { picks, counts, summary }`, with the arithmetic in `why`. A figure may be `"NaN"`, `"Infinity"` or `"-Infinity"`, which JSON cannot hold as a number. |
+| `copy-name-cases.json` | A duplicate's name: `name`, `existing`, `expect`. |
+| `fill-week-reference.mjs`, `copy-name-reference.mjs` | Run `cook/web/fill-week.js` (with `tags.js`) and `cook/web/copy-name.js` in `node:vm`, so the web file is the reference. |
+| `validate-fill-week-cases.mjs`, `validate-copy-name-cases.mjs` | Shape, reference and checksum checks, run in CI; `--write-checksum` writes each `.sha256`. |
+
+The cases were written by hand before any port. When a port disagrees with one,
+the port (or the spec) is what changes, never the case.
+
+**Fill my week** (the rules the cases pin, in the spec's order):
+
+- No goal, or calories not above 0: nothing is picked, and no slot is counted
+  as left. Empty slots are still counted as asked, so the summary reads
+  "Nothing to suggest."
+- The pool is the recipes that pass the chip and have nutrition; those that
+  pass the chip without it are counted.
+- A slot whose word any pool recipe carries as a tag (trimmed, ignoring case)
+  takes only those recipes; otherwise only pool recipes with no meal tag.
+- A day before `today` (string compare) is skipped and counted. Empty slots are
+  the chosen slots without a planned meal, in breakfast, lunch, dinner, snack
+  order, whatever order `slots` gives. `slotsAsked` counts them.
+- The running total starts as the day's planned meals with nutrition (in slot
+  order, then input order), including slots not chosen; picks are added.
+  Non-finite reads as 0. Planned meals on days not in `days` count for nothing.
+- At or above the calorie goal before a slot: left, counted.
+- Candidates: eligible, not on the day (planned in any slot, or picked), used
+  fewer than twice across `days` (planned plus picked), at 0.5, 1, 1.5 and 2.
+- Target `(goal - running) / k`, `k` the day's undecided empty slots; distance
+  the sum of `((servings x perServing - target) / goal)^2` over calories,
+  protein, carbs and fat, a figure with a goal not above 0 left out; squared as
+  `x * x`.
+- Ties: fewer uses, servings nearer 1, fewer servings, name lowercased, id
+  lowercased, both in code-point order.
+
+**Copy names:** trim (JavaScript's `\s`); blank is "Untitled"; drop one trailing
+" copy" or " copy N" (one space, copy in any ASCII case, optionally one space
+and ASCII digits) and trim again; then the first of "base copy", "base copy 2",
+... that no existing name equals, each existing name trimmed, both lowercased.
+
+**The copies** (each JSON with its `.sha256`, always together):
+
+| Repo | Path |
+|---|---|
+| `dugcanlift-kit-android` | `liftcore/src/test/resources/fixtures/` |
+| `lift-ios`, `coach-ios` | `Tests/Fixtures/` |
+| `dugcanlift-site` | `lift/fixtures/` |
+| `dugcanlift-coach` | `coach/fixtures/` |
+
+## Train tools: warm-ups, lighter weeks, records, effort, splits, tape
+
+Case tables every Train build is tested against: the Swift and Kotlin kits and
+LIFT web (Coach web too for `effort` and tape). Spec: LIFT superproject
+`docs/superpowers/specs/2026-12-02-train-from-alpha-progression-design.md`,
+"Shared rules"; plan `docs/superpowers/plans/2026-12-02-train-from-alpha-progression.md`, K0 and K5.
+Each is written by hand, checked by its validator against a plain-JavaScript
+reference here (the web builds port the reference into their own files), and
+pinned by a `.sha256` written only with `--write-checksum`.
+
+| File | Reference | Validator |
+|---|---|---|
+| `warmup-cases.json` | `warmup-reference.mjs` | `validate-warmup-cases.mjs` |
+| `deload-cases.json` | `deload-reference.mjs` | `validate-deload-cases.mjs` |
+| `personal-bests-cases.json` | `personal-bests-reference.mjs` | `validate-personal-bests-cases.mjs` |
+| `effort-cases.json` | `effort-reference.mjs` | `validate-effort-cases.mjs` |
+| `splits.json`, `split-picks-cases.json` | `split-picks-reference.mjs` | `validate-splits.mjs` (both checksums) |
+| `tape-sites.json` | (the table itself) | `validate-tape-sites.mjs` |
+
+**`splits.json` moved here** from `dugcanlift-site/lift/`, with 16 new routines
+(26 in 12 folders) and a top-level `splits` list (`folder`, `days: [from, to]`)
+that an older reader ignores; `v` stays 1. Its old routines are byte for byte
+what they were. LIFT web, LIFT iPhone and LIFT Android copy it with
+`splits.sha256`, as they copy `road-food.json`. Every exercise name and
+equipment is checked against `exercises.db` by the Swift kit's
+`StarterSplitLibraryTests`; the validator checks that every one of four gyms
+(full, home, dumbbells, bodyweight) gets a split for every week of 2 to 6 days.
+
+**Readings the spec left open, settled by the cases:**
+
+- Warm-up percentages are `W x n / 10` (n = 4, 6, 8), multiplied first, so no
+  binary fraction moves a step across a plate boundary. The spec's example line
+  (95, 185 for W 225) does not follow its own rule; the case says 90, 180.
+- A lighter week's weight is `floor(top x 9 / 10 / step) x step`: 10 by 5 is 5
+  (the spec's list said none; its formula says 5). 5 by 5 is none.
+- "No lighter week ended in the 28 days before today" reads as a gap of at least
+  28 days: ended 27 days ago, no suggestion; 28, a suggestion. A lighter week
+  ending after today is too soon.
+- Stall bests compare as hundredths, each rounded half away from zero first.
+- The 14 days ending today are today and the 13 before.
+- Records read weights rounded to 0.25 for every rule, volume included, and
+  compare and show volume as a whole number. A set may carry `warmup: true`,
+  and the rule (not the caller) leaves it out.
+- Effort and tape round half away from zero on the value's shortest decimal
+  string (the dough rule), so 10 - 7.3 is 2.7 in every build.
 
 # Road Food data
 

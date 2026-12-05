@@ -26,6 +26,18 @@ public enum IngredientParser {
     /// collide with something typed.
     public static let countUnit = "\u{0000}count"
 
+    /// Whether a stored unit is the count: `countUnit`, or `""`.
+    ///
+    /// SwiftData's store does not keep the NUL in `countUnit`: a counted
+    /// ingredient saved and fetched again comes back with a unit of `""`.
+    /// The parser never writes an empty unit, so `""` can only be a count
+    /// that went through a store. Every place that reads a unit asks this,
+    /// never `== countUnit`, or a stored "2 lemons" prints "2 " and groups
+    /// apart from a freshly parsed "3 lemons".
+    public static func isCount(_ unit: String?) -> Bool {
+        unit == countUnit || unit == ""
+    }
+
     private static let units: Set<String> = [
         "g", "kg", "mg", "ml", "l",
         "tsp", "tbsp", "cup", "cups", "oz", "lb", "lbs",
@@ -63,7 +75,7 @@ public enum IngredientParser {
     /// a non-breaking space or a tab pasted from a recipe page splits words
     /// like a space does. `rawText` keeps the line as it was. The same set,
     /// character for character, is in all four parsers.
-    private static let whitespace: Set<UInt32> = {
+    static let whitespace: Set<UInt32> = {
         var set: Set<UInt32> = [0x20, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF]
         set.formUnion(0x09...0x0D)
         set.formUnion(0x2000...0x200A)
@@ -77,6 +89,18 @@ public enum IngredientParser {
             scalars.append(whitespace.contains(scalar.value) ? " " : scalar)
         }
         return String(scalars)
+    }
+
+    /// `raw` with every character in `whitespace` trimmed from both ends, the
+    /// middle untouched: JavaScript's `trim()`. Cook mode's blank steps and
+    /// recipe tags use it, so they trim alike in every build.
+    static func trimmedOfWhitespace(_ raw: String) -> String {
+        let scalars = Array(raw.unicodeScalars)
+        guard let first = scalars.firstIndex(where: { !whitespace.contains($0.value) }),
+              let last = scalars.lastIndex(where: { !whitespace.contains($0.value) }) else { return "" }
+        var view = String.UnicodeScalarView()
+        view.append(contentsOf: scalars[first...last])
+        return String(view)
     }
 
     /// The vulgar fractions read as quantities, as (numerator, denominator):

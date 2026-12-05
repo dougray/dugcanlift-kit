@@ -31,6 +31,54 @@ public final class Routine {
     }
 }
 
+extension Routine {
+    /// A copy to make a variation from (1.22.0): a new id, `createdAt` now,
+    /// `name`, the same folder, and every exercise and prescribed set as new
+    /// rows with new ids and the same fields and order.
+    ///
+    /// Returns the old-to-new id maps for exercises and sets, so an app can
+    /// re-key what it keeps beside them (sides, supersets, set kinds) to the
+    /// copy. Nothing booked against the routine travels: scheduled sessions,
+    /// Up next history, logged workouts. When this routine is in a context the
+    /// copy and its rows are inserted into that context, unsaved; otherwise
+    /// they are in none. A method, not a stored property: no schema change.
+    public func duplicated(name: String) -> (routine: Routine, exerciseIDs: [UUID: UUID], setIDs: [UUID: UUID]) {
+        let copy = Routine(name: name, folder: folder, createdAt: .now)
+        let context = modelContext
+        context?.insert(copy)
+        var exerciseIDs: [UUID: UUID] = [:]
+        var setIDs: [UUID: UUID] = [:]
+        var exercises: [RoutineExercise] = []
+        for exercise in orderedExercises {
+            let newExercise = RoutineExercise(name: exercise.name, equipment: exercise.equipment,
+                                              orderIndex: exercise.orderIndex, note: exercise.note)
+            exerciseIDs[exercise.id] = newExercise.id
+            var sets: [RoutinePrescribedSet] = []
+            for set in exercise.orderedSets {
+                let newSet = RoutinePrescribedSet(orderIndex: set.orderIndex, targetWeightKg: set.targetWeightKg,
+                                                  targetReps: set.targetReps, targetRPE: set.targetRPE,
+                                                  targetDurationSec: set.targetDurationSec,
+                                                  targetDistanceMeters: set.targetDistanceMeters)
+                setIDs[set.id] = newSet.id
+                sets.append(newSet)
+            }
+            if let context {
+                context.insert(newExercise)
+                newExercise.routine = copy
+                for newSet in sets {
+                    context.insert(newSet)
+                    newSet.exercise = newExercise
+                }
+            } else {
+                newExercise.prescribedSets = sets
+                exercises.append(newExercise)
+            }
+        }
+        if context == nil { copy.exercises = exercises }
+        return (copy, exerciseIDs, setIDs)
+    }
+}
+
 @Model
 public final class RoutineExercise {
     public var id: UUID = UUID()

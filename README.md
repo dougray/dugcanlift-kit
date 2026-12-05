@@ -19,13 +19,19 @@ Shared Swift code for the DUGCANLIFT apps. Four products:
   (`maplibre-gl-native-distribution`, exactly 6.31.0), iOS only; on a Mac
   `RouteMap` draws the plain line. Apps only.
 
+- **`LiftPhotoText`** — photo import's reader: Apple's Vision
+  (`VisionRecipeReader`), on the device, no network, no entitlement. Apps
+  only: never a widget, a share extension or a watch. The join rule it ends in,
+  `PhotoRecipeText`, is in `LiftCore`.
+
 Which target may link which:
 
-| Target | `LiftCore` | `LiftReference` | `LiftMapCore` | `LiftMap` |
-|---|---|---|---|---|
-| LIFT iPhone app, Coach iPhone app | yes | yes | yes | yes |
-| LIFT widget extension | yes | never | never | never |
-| Coach share extension | yes | never | never | never |
+| Target | `LiftCore` | `LiftReference` | `LiftMapCore` | `LiftMap` | `LiftPhotoText` |
+|---|---|---|---|---|---|
+| LIFT iPhone app, Coach iPhone app | yes | yes | yes | yes | yes |
+| LIFT widget extension | yes | never | never | never | never |
+| Coach share extension | yes | never | never | never | never |
+| LIFT watch app | yes | never | never | never | never |
 
 A widget or a share extension never links a map product: MapLibre is about
 8-9 MB, and the store is SQLite, which neither extension opens.
@@ -55,6 +61,10 @@ tag rather than tracking a branch: a change here reaches two shipped apps.
 
 ## How the apps consume this
 
+`ocr/` holds photo import's shared files: the preparation recipe Android and the web follow (`PREPARATION.md`, `preparation.json`, hand-worked `preparation-cases.json`), the test pictures (`fixtures/`, drawn once by `make-fixtures.swift`), and `web/photo-text.js`, which LIFT web and Coach web copy; all pinned by `ocr/ocr-files.sha256`, written only by `node ocr/write-checksum.mjs`.
+
+`cook/web/` holds the Cook rules LIFT web and Coach web copy byte for byte (`aisles.js`, `cook-mode.js`, `tags.js`), pinned by `cook/web/cook-files.sha256`, which only `node cook/write-checksum.mjs` writes. `data/aisles-cases.json` is the aisle case table every build is tested against; see `data/README.md`.
+
 `bookmarklet/` holds the "Send to LIFT" / "Send to Coach" recipe bookmarklet and the `r1` recipe-link format every build reads; see `bookmarklet/README.md`.
 
 Both apps pin an **exact tag** — `url:` plus `exactVersion:` in their
@@ -77,6 +87,69 @@ Cutting a release: merge to `main`, then tag and push the tag to both
 `origin` and `backup`. Bump the two apps in separate PRs.
 
 ## Changelog
+
+### 1.22.0 — Cook week tools, Train tools
+
+Additive, in two sections.
+
+**Cook.** Spec: LIFT superproject `docs/superpowers/specs/2026-12-02-cook-fill-week-drag-collections-duplicate-design.md`; plan `docs/superpowers/plans/2026-12-02-cook-fill-week-drag-collections-duplicate.md` (K1-K3).
+
+- **`FillWeek`**: `suggest(_:)`, a plain greedy one-pass search from the person's own recipes toward a day's goal (equal share of what is left per empty slot, four figures as a share of the goal, servings 0.5 to 2, once a day and twice a week, meal-word tags steer slots, the chip filters), and `summary(_:)`, the review's lines. It takes plain values (`PlanDayTotals.Figures`), so each app passes the figures day totals already read. Never says best, optimal or a percentage.
+- **`CopyName.next(_:existing:)`**: "Turkey chili copy", "Turkey chili copy 2", ignoring case; a copy of a copy is numbered, not "copy copy".
+- **`Recipe.duplicated(name:)`** and **`Routine.duplicated(name:)`**: new ids for the record and every row under it, `createdAt` now, every other stored field copied; the routine's returns the old-to-new exercise and set id maps so an app can re-key its side-cars. Methods, not stored properties.
+- **`ShoppingList.build(portions:)`**: several recipes at chosen servings as one aggregate, what "Add all to the list" adds; `build(recipe:servings:)` is now one portion of it.
+- **`cook/web/`**: `fill-week.js` (`LiftFillWeek`, needs `tags.js`) and `copy-name.js` (`LiftCopyName`), listed in `cook-files.sha256`.
+- **`data/fill-week-cases.json`** (34 cases) and **`data/copy-name-cases.json`** (26), hand-written, validated against the web files.
+
+**Train.** Spec: LIFT superproject `docs/superpowers/specs/2026-12-02-train-from-alpha-progression-design.md`; plan `docs/superpowers/plans/2026-12-02-train-from-alpha-progression.md` (K0, K1, K3, K5).
+
+- **`WarmupRamp`**: the bar x 10, then 40/60/80% for 5/3/2, each rounded down to what the gym can make (the caller's `roundDown`), never a repeat; `line` reads "Warmups for 225 lb: 45 x 10 · 90 x 5 · 135 x 3 · 180 x 2".
+- **`DeloadRule`**: when to suggest a lighter week (2 or more eligible lifts, at least half of them, with no new best estimated max in 3 sessions; snooze and a 28-day gap), its words, `weight(top:step:)` (about 10% less, to the step), `sets` (half, rounded up) and the next-weight `line`.
+- **`PersonalBests`**: heaviest, most reps at a weight, most volume after a workout; warm-ups (`LoggedSet.isWarmup`) and zero-rep sets never read; ties are not records; a first session has none.
+- **`Effort`** and **`EffortScale`**: RPE or RIR (10 - RPE) as text, `@8` / `RIR 2`, labels, and the RPE stored from a typed RIR. Storage and every format stay RPE.
+- **`StarterSplitPicker`**: the strength splits in `data/splits.json` and those that fit a number of days a week and the equipment not owned; needs derived from the exercises.
+- **`TapeSite`**: the 13 tape sites in order, with labels, `tm` wire codes and backup names (the raw value); inches to 0.01.
+- **`WireDay.tm`**: SHARE-FORMAT tape, code to inches, read leniently (a malformed `tm` drops only itself; an unknown code or a value not above 0 drops only that entry). Encoded after `o`, omitted when nil.
+- **`data/splits.json`** moves here from `dugcanlift-site/lift/` with its checksum: 16 new routines (26 in 12 folders) and a `splits` list; every name checked against `exercises.db`. The copies are LIFT web, LIFT iPhone and LIFT Android.
+- **Fixtures** (hand-written, each with a reference and a validator): `warmup-cases.json`, `deload-cases.json`, `personal-bests-cases.json`, `effort-cases.json`, `split-picks-cases.json`, `tape-sites.json`.
+- Item 28's "Copy a routine in" uses the Cook section's `Routine.duplicated(name:)` and `CopyName.next(_:existing:)`; nothing new.
+
+**No schema change.**
+
+### 1.21.0 — aisles, Cook mode, tags, photo import
+
+Additive. Spec: LIFT superproject `docs/superpowers/specs/2026-11-11-recipe-features-from-recime-design.md`; plan `docs/superpowers/plans/2026-11-30-recime-features.md` (K1-K3).
+
+- **`ShoppingAisle`**: ten aisles in display order with the approved headings; `aisle(for:unit:)` (a can, jar or tin unit is Canned & jarred; otherwise the longest phrase match, ties to the latest start; no match is Other); `aisle(forKey:ingredients:)` for a derived line; `addedItem(_:)` and `aisle(forAddedText:)` for an added line ("2 lemons", or the "Chicken thigh, 600 g" shape Add ingredients writes); `grouped(_:by:)`. The table is `cook/web/aisles.js`'s, and `ShoppingAisleTests` reads that file to prove it.
+- **`ShoppingListLine.aisle`**, stamped by `ShoppingList.build`. The initializer's `aisle:` defaults to `.other`, so every existing call compiles; a test that compares whole lines now sees the aisle.
+- **`CookMode`**: step paging, "Step n of m", servings by 1 with a floor of 1, a recipe with 0 servings read as 1, and the Ingredients sheet's scaled lines. Step text never scales.
+- **`RecipeTags`**: normalize, lenient backup reading, restore union, chips (most-used, majority spelling, code-point ties), matches, selection, suggestions; `editorMaxLength` 40, and the rule never cuts.
+- **`cook/web/`**: the same three rules for LIFT web and Coach web, with `cook-files.sha256`.
+- **`PhotoRecipeText`**: the join rule every build's photo import ends in (lines trimmed, blocks and pictures a blank line apart, at most four pictures), `joinStrips` for a tall screenshot read in strips, and `wordAccuracy`, the quality bar.
+- **`LiftPhotoText`** (new product, apps only): `VisionRecipeReader`, Vision's accurate reader with language correction, EXIF orientation honoured, a new block at a gap taller than the median line.
+- **`ocr/`**: `PREPARATION.md` and its numbers and vectors, the shared pictures, `eng.traineddata` (tessdata_fast 4.1.0), and `web/`: `photo-text.js` (preparation, join, and a Tesseract.js read from the app's own folder only) with Tesseract.js 7.0.0 and its three LSTM cores vendored (`web/VENDOR.md`; 13.8 MB in the folder, about 6 MB on first use in one browser). `web/quality.test.mjs` reads the pictures through the vendored cores at 0.90 word accuracy or better.
+- **`data/aisles-cases.json`**: 413 hand-written cases, validated against `cook/web/aisles.js` by `data/validate-aisles-cases.mjs`.
+
+**No schema change.** Aisles are derived; tags are app-side.
+
+### 1.20.0 — a planned day's calories and macros
+
+Additive: one new type, and no existing signature or `@Model` field changes. Spec: LIFT superproject `docs/superpowers/specs/2026-11-30-plan-day-totals-design.md`.
+
+- **`PlanDayTotals`** (`PlanDayTotals.swift`): `lines(meals:goal:)`, the two lines Cook → Plan shows under a planned day ("1640 of 1748 kcal · from 3 of 4 meals", "Protein 120 of 160 g · Carbs 150 of 167 g · Fat 55 of 49 g"), or none when no meal of the day has nutrition. It takes plain `Figures` (calories, protein, carbs, fat), not `PlannedMeal`, so LIFT passes a meal's `scaledNutrition` and Coach passes the recipe's current per-serving figures times servings, through `Figures(_:scale:)`.
+- **A meal without nutrition is never a zero.** `hasNutrition` is false for a missing meal and for the all-zero "macros not set" shape; fiber does not count. Those meals are left out of the sums and the first line says how many it covers. A missing goal, or one with 0 calories, is no goal: totals only.
+- Sums are unrounded; each number is rounded once, last, half away from zero on its shortest decimal string (the dough rule, `CookRounding`), with no digit grouping.
+- Checked against `data/plan-day-totals-cases.json`, written by hand and validated by `plan-day-totals-reference.mjs`, the same cases the Android kit (1.13.0), LIFT web and Coach web are checked against.
+
+**No schema change.** Nothing here is a `@Model` property.
+
+### 1.19.1 — the count survives the store; an unparsed line reads once
+
+Fixes, plus one additive helper. No existing signature or `@Model` field changes.
+
+- **`IngredientParser.isCount(_ unit: String?) -> Bool`**: true for `countUnit` or `""`. SwiftData's store does not keep the NUL in `countUnit`, so a counted ingredient saved and fetched again has a unit of `""` (both iPhone apps saw it). Stored "2 lemons" printed "2 " in the shopping list, "2  lemons" as `displayText`, and was a separate line from a freshly parsed "3 lemons". The parser never writes an empty unit, so every reader now takes `""` as the count: `ShoppingList`'s aggregate (one key, the sentinel, for both, so `build(from:recipes:)`, `build(recipe:servings:)` and `addedItemText` agree), `CookFormat.amountsLabel`, `ShoppingAmountFormat.label` and `RecipeIngredient.displayText`. `StoredCountUnitTests` saves to a file, reopens it in a new container, and pins the `""` itself, so the test says why it exists and fails if the store ever starts keeping the NUL.
+- **`ShoppingListText`**: unparsed text equal to the line's name (trimmed, any case) is not printed again, as in `data/cook-text-reference.mjs`. A line that never parsed reads "[ ] salt to taste", not "[ ] salt to taste, salt to taste". New fixture case `unparsed-line-reads-once`.
+- `DoughUnit`'s doc comment: its raw values are LIFT's stored values; Coach stores `ServingUnit` values and maps.
 
 ### 1.19.0 — dough, Cook Share/Print text, shopping-list helpers
 

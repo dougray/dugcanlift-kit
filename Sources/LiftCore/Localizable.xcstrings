@@ -8,6 +8,12 @@
             "state" : "translated",
             "value" : "%@ and %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ y %@"
+          }
         }
       }
     },
@@ -18,6 +24,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ dough, %@ × %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Masa %@, %@ × %@"
           }
         }
       }
@@ -30,6 +42,12 @@
             "state" : "translated",
             "value" : "%@ haven't beaten their best in %lld sessions."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ no han superado su mejor marca en %lld sesiones."
+          }
         }
       }
     },
@@ -40,6 +58,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ de %@"
           }
         }
       }
@@ -52,6 +76,12 @@
             "state" : "translated",
             "value" : "%@ of %@ %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ de %@ %@"
+          }
         }
       }
     },
@@ -61,6 +91,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ servings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ porciones"
           }
         }
       }
@@ -73,6 +109,12 @@
             "state" : "translated",
             "value" : "%@ · %@ each · %@ of dough"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · %@ cada una · %@ de masa"
+          }
         }
       }
     },
@@ -83,6 +125,12 @@
             "state" : "translated",
             "value" : "%@, %@ and %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, %@ y %@"
+          }
         }
       }
     },
@@ -92,6 +140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@ and %lld more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@, %@ y %lld más"
           }
         }
       }
@@ -111,6 +165,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld día"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld días"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld días"
                 }
               }
             }
@@ -137,6 +215,30 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Se omitió %lld día anterior a hoy."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Se omitieron %lld días anteriores a hoy."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "Se omitieron %lld días anteriores a hoy."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -155,6 +257,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld meals"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld comida"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld comidas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld comidas"
                 }
               }
             }
@@ -181,6 +307,30 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld comida quedó vacía: no quedaba ninguna receta para ella."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld comidas quedaron vacías: no quedaba ninguna receta para ellas."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld comidas quedaron vacías: no quedaba ninguna receta para ellas."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -199,6 +349,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld meals left empty: their days already reach the calorie goal."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld comida quedó vacía: su día ya alcanza el objetivo de calorías."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld comidas quedaron vacías: sus días ya alcanzan el objetivo de calorías."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld comidas quedaron vacías: sus días ya alcanzan el objetivo de calorías."
                 }
               }
             }
@@ -225,6 +399,30 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld pieza"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld piezas"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld piezas"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -243,6 +441,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld recipes have no macros, so they were not used."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld receta no tiene macros, así que no se usó."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas no tienen macros, así que no se usaron."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld recetas no tienen macros, así que no se usaron."
                 }
               }
             }
@@ -269,6 +491,30 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld serie"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld series"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld series"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -278,6 +524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 serving"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 porción"
           }
         }
       }
@@ -290,6 +542,12 @@
             "state" : "translated",
             "value" : "A lighter week is about 10%% less weight and half the sets, for %lld days."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una semana más ligera es cerca de un 10%% menos de peso y la mitad de las series, durante %lld días."
+          }
         }
       }
     },
@@ -299,6 +557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A lighter week?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Una semana más ligera?"
           }
         }
       }
@@ -310,6 +574,12 @@
             "state" : "translated",
             "value" : "Active dry yeast"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Levadura seca activa"
+          }
         }
       }
     },
@@ -319,6 +589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add the rest of the ingredients and knead until smooth."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agrega el resto de los ingredientes y amasa hasta que quede lisa."
           }
         }
       }
@@ -330,6 +606,12 @@
             "state" : "translated",
             "value" : "Appearance"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apariencia"
+          }
         }
       }
     },
@@ -339,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bakery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Panadería"
           }
         }
       }
@@ -350,6 +638,12 @@
             "state" : "translated",
             "value" : "Breakfast"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desayuno"
+          }
         }
       }
     },
@@ -359,6 +653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Canned & jarred"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlatados y en frasco"
           }
         }
       }
@@ -370,6 +670,12 @@
             "state" : "translated",
             "value" : "Chest"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pecho"
+          }
         }
       }
     },
@@ -379,6 +685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cover and leave at room temperature for about 8 hours."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cubre y deja a temperatura ambiente unas 8 horas."
           }
         }
       }
@@ -390,6 +702,12 @@
             "state" : "translated",
             "value" : "Cover and refrigerate for about 24 hours, then let it come to room temperature."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cubre y refrigera unas 24 horas; luego deja que llegue a temperatura ambiente."
+          }
         }
       }
     },
@@ -399,6 +717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cover and refrigerate for two to three days, then let it come to room temperature."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cubre y refrigera de dos a tres días; luego deja que llegue a temperatura ambiente."
           }
         }
       }
@@ -410,6 +734,12 @@
             "state" : "translated",
             "value" : "Dairy & eggs"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lácteos y huevos"
+          }
         }
       }
     },
@@ -420,6 +750,12 @@
             "state" : "translated",
             "value" : "Dark"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oscuro"
+          }
         }
       }
     },
@@ -429,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dinner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cena"
           }
         }
       }
@@ -441,6 +783,12 @@
             "state" : "translated",
             "value" : "Divide into {n} pieces and shape each one."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Divide en {n} piezas y forma cada una."
+          }
         }
       }
     },
@@ -450,6 +798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drinks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bebidas"
           }
         }
       }
@@ -461,6 +815,12 @@
             "state" : "translated",
             "value" : "Fermentation: in the fridge for two to three days"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermentación: en el refrigerador de dos a tres días"
+          }
         }
       }
     },
@@ -470,6 +830,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermentation: overnight in the fridge, about 24 hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermentación: toda la noche en el refrigerador, unas 24 horas"
           }
         }
       }
@@ -481,6 +847,12 @@
             "state" : "translated",
             "value" : "Fermentation: same day, about 8 hours"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermentación: el mismo día, unas 8 horas"
+          }
         }
       }
     },
@@ -490,6 +862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flour"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Harina"
           }
         }
       }
@@ -501,6 +879,12 @@
             "state" : "translated",
             "value" : "Fresh yeast"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Levadura fresca"
+          }
         }
       }
     },
@@ -510,6 +894,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frozen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Congelados"
           }
         }
       }
@@ -521,6 +911,12 @@
             "state" : "translated",
             "value" : "Heaviest: %@ %@ (was %@ %@)"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Más pesado: %@ %@ (antes %@ %@)"
+          }
         }
       }
     },
@@ -530,6 +926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hips"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cadera"
           }
         }
       }
@@ -541,6 +943,12 @@
             "state" : "translated",
             "value" : "Ingredients"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ingredientes"
+          }
         }
       }
     },
@@ -550,6 +958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instant dry yeast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Levadura seca instantánea"
           }
         }
       }
@@ -561,6 +975,12 @@
             "state" : "translated",
             "value" : "Left arm"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brazo izquierdo"
+          }
         }
       }
     },
@@ -570,6 +990,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Left calf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pantorrilla izquierda"
           }
         }
       }
@@ -581,6 +1007,12 @@
             "state" : "translated",
             "value" : "Left forearm"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Antebrazo izquierdo"
+          }
         }
       }
     },
@@ -591,6 +1023,12 @@
             "state" : "translated",
             "value" : "Left thigh"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muslo izquierdo"
+          }
         }
       }
     },
@@ -600,6 +1038,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Light"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Claro"
           }
         }
       }
@@ -612,6 +1056,12 @@
             "state" : "translated",
             "value" : "Lighter week: %@ %@, %@ of %lld. About 10%% under %@ %@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Semana más ligera: %@ %@, %@ de %lld. Cerca de un 10%% menos que %@ %@."
+          }
         }
       }
     },
@@ -621,6 +1071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lunch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Almuerzo"
           }
         }
       }
@@ -632,6 +1088,12 @@
             "state" : "translated",
             "value" : "Meat & seafood"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Carnes y mariscos"
+          }
         }
       }
     },
@@ -641,6 +1103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mix the flour and water until no dry flour is left, then rest for 20 minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mezcla la harina y el agua hasta que no quede harina seca; luego deja reposar 20 minutos."
           }
         }
       }
@@ -652,6 +1120,12 @@
             "state" : "translated",
             "value" : "Most reps at %@ %@: %@ (was %@)"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Más repeticiones con %@ %@: %@ (antes %@)"
+          }
         }
       }
     },
@@ -661,6 +1135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Most reps: %@ (was %@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Más repeticiones: %@ (antes %@)"
           }
         }
       }
@@ -672,6 +1152,12 @@
             "state" : "translated",
             "value" : "Most volume: %@ %@ (was %@ %@)"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mayor volumen: %@ %@ (antes %@ %@)"
+          }
         }
       }
     },
@@ -681,6 +1167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neapolitan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Napolitana"
           }
         }
       }
@@ -692,6 +1184,12 @@
             "state" : "translated",
             "value" : "Neck"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuello"
+          }
         }
       }
     },
@@ -701,6 +1199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New York"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nueva York"
           }
         }
       }
@@ -712,6 +1216,12 @@
             "state" : "translated",
             "value" : "Nothing to suggest."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nada que sugerir."
+          }
         }
       }
     },
@@ -721,6 +1231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing to suggest: every meal you picked is already planned."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nada que sugerir: cada comida que elegiste ya está planificada."
           }
         }
       }
@@ -732,6 +1248,12 @@
             "state" : "translated",
             "value" : "Olive oil"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aceite de oliva"
+          }
         }
       }
     },
@@ -741,6 +1263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otros"
           }
         }
       }
@@ -752,6 +1280,12 @@
             "state" : "translated",
             "value" : "Overnight"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toda la noche"
+          }
         }
       }
     },
@@ -761,6 +1295,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pan / Sicilian"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En bandeja / siciliana"
           }
         }
       }
@@ -772,6 +1312,12 @@
             "state" : "translated",
             "value" : "Pantry"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Despensa"
+          }
         }
       }
     },
@@ -781,6 +1327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per serving: %@ kcal, %@ g protein, %@ g carbs, %@ g fat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por porción: %@ kcal, %@ g de proteína, %@ g de carbohidratos, %@ g de grasa"
           }
         }
       }
@@ -792,6 +1344,12 @@
             "state" : "translated",
             "value" : "Produce"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Frutas y verduras"
+          }
         }
       }
     },
@@ -801,6 +1359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protein %@ · Carbs %@ · Fat %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Proteína %@ · Carbohidratos %@ · Grasa %@"
           }
         }
       }
@@ -812,6 +1376,12 @@
             "state" : "translated",
             "value" : "Right arm"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brazo derecho"
+          }
         }
       }
     },
@@ -821,6 +1391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Right calf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pantorrilla derecha"
           }
         }
       }
@@ -832,6 +1408,12 @@
             "state" : "translated",
             "value" : "Right forearm"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Antebrazo derecho"
+          }
         }
       }
     },
@@ -841,6 +1423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Right thigh"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muslo derecho"
           }
         }
       }
@@ -853,6 +1441,12 @@
             "state" : "translated",
             "value" : "Route"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ruta"
+          }
         }
       }
     },
@@ -862,6 +1456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sal"
           }
         }
       }
@@ -873,6 +1473,12 @@
             "state" : "translated",
             "value" : "Same day"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El mismo día"
+          }
         }
       }
     },
@@ -882,6 +1488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sandwich loaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pan de molde"
           }
         }
       }
@@ -893,6 +1505,12 @@
             "state" : "translated",
             "value" : "Shape and bake."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Forma y hornea."
+          }
         }
       }
     },
@@ -902,6 +1520,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shape the dough."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Forma la masa."
           }
         }
       }
@@ -913,6 +1537,12 @@
             "state" : "translated",
             "value" : "Shopping list"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lista de compras"
+          }
         }
       }
     },
@@ -922,6 +1552,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shoulders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hombros"
           }
         }
       }
@@ -933,6 +1569,12 @@
             "state" : "translated",
             "value" : "Snack"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Refrigerio"
+          }
         }
       }
     },
@@ -942,6 +1584,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Especias"
           }
         }
       }
@@ -953,6 +1601,12 @@
             "state" : "translated",
             "value" : "Step %lld of %lld"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paso %lld de %lld"
+          }
         }
       }
     },
@@ -963,6 +1617,12 @@
             "state" : "translated",
             "value" : "Steps"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pasos"
+          }
         }
       }
     },
@@ -972,6 +1632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sugar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Azúcar"
           }
         }
       }
@@ -984,6 +1650,12 @@
             "state" : "translated",
             "value" : "Suggested %@ for %@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sugerencias: %@ para %@."
+          }
         }
       }
     },
@@ -993,6 +1665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sistema"
           }
         }
       }
@@ -1004,6 +1682,12 @@
             "state" : "translated",
             "value" : "Thin and crispy"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Delgada y crujiente"
+          }
         }
       }
     },
@@ -1013,6 +1697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This recipe has no steps yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta receta aún no tiene pasos."
           }
         }
       }
@@ -1024,6 +1714,12 @@
             "state" : "translated",
             "value" : "Today"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hoy"
+          }
         }
       }
     },
@@ -1033,6 +1729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tomorrow"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mañana"
           }
         }
       }
@@ -1044,6 +1746,12 @@
             "state" : "translated",
             "value" : "Two to three days"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De dos a tres días"
+          }
         }
       }
     },
@@ -1054,6 +1762,12 @@
             "state" : "translated",
             "value" : "Waist"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cintura"
+          }
         }
       }
     },
@@ -1063,6 +1777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waiting for GPS…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esperando el GPS…"
           }
         }
       }
@@ -1075,6 +1795,12 @@
             "state" : "translated",
             "value" : "Warmups for %@ %@: %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Series de calentamiento para %@ %@: %@"
+          }
         }
       }
     },
@@ -1084,6 +1810,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Water"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Agua"
           }
         }
       }
@@ -1096,6 +1828,12 @@
             "state" : "translated",
             "value" : "from %lld of %lld meals"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "de %lld de %lld comidas"
+          }
         }
       }
     },
@@ -1106,6 +1844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "note: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nota: %@"
           }
         }
       }

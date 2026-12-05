@@ -9,6 +9,12 @@
             "state" : "translated",
             "value" : "About %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aproximadamente %@"
+          }
         }
       }
     },
@@ -18,6 +24,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cancelar"
           }
         }
       }
@@ -29,6 +41,12 @@
             "state" : "translated",
             "value" : "Couldn't finish. Try again to pick up where it stopped."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo terminar. Vuelve a intentarlo para seguir donde se detuvo."
+          }
         }
       }
     },
@@ -38,6 +56,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminar"
           }
         }
       }
@@ -50,6 +74,12 @@
             "state" : "translated",
             "value" : "Delete %@?"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Eliminar %@?"
+          }
         }
       }
     },
@@ -59,6 +89,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Download"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar"
           }
         }
       }
@@ -70,6 +106,12 @@
             "state" : "translated",
             "value" : "Download streets"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar calles"
+          }
         }
       }
     },
@@ -79,6 +121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Download streets around here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar las calles de esta zona"
           }
         }
       }
@@ -90,6 +138,12 @@
             "state" : "translated",
             "value" : "Download streets around your last run"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar las calles alrededor de tu última carrera"
+          }
         }
       }
     },
@@ -99,6 +153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Download streets for this route"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargar las calles de esta ruta"
           }
         }
       }
@@ -110,6 +170,12 @@
             "state" : "translated",
             "value" : "Downloading streets"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descargando calles"
+          }
         }
       }
     },
@@ -119,6 +185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mapas"
           }
         }
       }
@@ -130,6 +202,12 @@
             "state" : "translated",
             "value" : "No streets downloaded."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No hay calles descargadas."
+          }
         }
       }
     },
@@ -139,6 +217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not finished"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin terminar"
           }
         }
       }
@@ -150,6 +234,12 @@
             "state" : "translated",
             "value" : "OpenFreeMap learns which area you asked for, once."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "OpenFreeMap se entera de qué área pediste, una sola vez."
+          }
         }
       }
     },
@@ -160,6 +250,12 @@
             "state" : "translated",
             "value" : "OpenStreetMap data from OpenFreeMap"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Datos de OpenStreetMap, desde OpenFreeMap"
+          }
         }
       }
     },
@@ -169,6 +265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Streets are drawn from areas you download. Nothing is sent while you look at a map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las calles se dibujan a partir de las áreas que descargas. No se envía nada mientras miras un mapa."
           }
         }
       }
@@ -181,6 +283,12 @@
             "state" : "translated",
             "value" : "Streets around %@"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calles alrededor de %@"
+          }
         }
       }
     },
@@ -190,6 +298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Streets for this route"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calles de esta ruta"
           }
         }
       }
@@ -202,6 +316,12 @@
             "state" : "translated",
             "value" : "Streets within"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Calles en un radio de"
+          }
         }
       }
     },
@@ -211,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Volver a intentar"
           }
         }
       }
@@ -222,6 +348,12 @@
             "state" : "translated",
             "value" : "Update"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualizar"
+          }
         }
       }
     },
@@ -231,6 +363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can download it again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Puedes volver a descargarla más tarde."
           }
         }
       }

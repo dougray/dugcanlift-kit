@@ -7,6 +7,13 @@ import XCTest
 /// every build runs, and the table against `cook/web/aisles.js`'s.
 final class ShoppingAisleTests: XCTestCase {
 
+    /// The kit's words are compared in English, byte for byte as every build's
+    /// fixtures hold them, whatever language the Mac running the tests is in.
+    override func setUp() {
+        super.setUp()
+        KitLanguage.pinned = "en"
+    }
+
     private struct Fixture: Decodable {
         let aisles: [String]
         let titles: [String]

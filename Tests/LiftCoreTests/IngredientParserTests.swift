@@ -3,6 +3,13 @@ import XCTest
 
 final class IngredientParserTests: XCTestCase {
 
+    /// The kit's words are compared in English, byte for byte as every build's
+    /// fixtures hold them, whatever language the Mac running the tests is in.
+    override func setUp() {
+        super.setUp()
+        KitLanguage.pinned = "en"
+    }
+
     func testPullsQuantityAndUnitOffTheFront() {
         let parsed = IngredientParser.parse("2 tbsp olive oil", sortOrder: 0)
         XCTAssertEqual(parsed.qty, 2)

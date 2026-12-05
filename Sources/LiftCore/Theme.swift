@@ -213,9 +213,9 @@ public enum AppAppearance: String, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .system: "System"
-        case .light: "Light"
-        case .dark: "Dark"
+        case .system: kitText("System")
+        case .light: kitText("Light")
+        case .dark: kitText("Dark")
         }
     }
 
@@ -256,7 +256,7 @@ public struct AppearancePicker: View {
     public init() {}
 
     public var body: some View {
-        Picker("Appearance", selection: $raw) {
+        Picker(kitText("Appearance"), selection: $raw) {
             ForEach(AppAppearance.allCases) { Text($0.label).tag($0.rawValue) }
         }
         .pickerStyle(.segmented)
@@ -521,7 +521,7 @@ public struct MacroProgressRow: View {
                     .font(Theme.body)
                     .foregroundStyle(Theme.textPrimary)
             } value: {
-                Text("\(Self.whole(current)) / \(Self.whole(goal)) \(unit)")
+                Text(verbatim: "\(Self.whole(current)) / \(Self.whole(goal)) \(unit)")
                     .font(Theme.body)
                     .foregroundStyle(Theme.accentText)
             }
@@ -535,7 +535,7 @@ public struct MacroProgressRow: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-        .accessibilityValue("\(Self.whole(current)) of \(Self.whole(goal)) \(unit)")
+        .accessibilityValue(kitText("\(Self.whole(current)) of \(Self.whole(goal)) \(unit)"))
     }
 }
 

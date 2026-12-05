@@ -63,16 +63,18 @@ public struct DoughStyle: Identifiable, Equatable, Hashable, Sendable {
 public enum DoughYeastType: String, CaseIterable, Sendable {
     case instant, activeDry, fresh
 
-    /// The row's name in the table and the text.
+    /// The row's name in the table and the text, in the app's language.
     public var name: String {
         switch self {
-        case .instant: "Instant dry yeast"
-        case .activeDry: "Active dry yeast"
-        case .fresh: "Fresh yeast"
+        case .instant: kitText("Instant dry yeast")
+        case .activeDry: kitText("Active dry yeast")
+        case .fresh: kitText("Fresh yeast")
         }
     }
 
-    /// The ingredient a saved recipe line names.
+    /// The ingredient a saved recipe line names. English in every language:
+    /// the line is read back by `IngredientParser`, and its words are what the
+    /// aisle table and the food search match.
     public var ingredient: String {
         switch self {
         case .instant: "instant dry yeast"
@@ -98,9 +100,9 @@ public enum DoughFermentation: String, CaseIterable, Sendable {
     /// The picker's label.
     public var name: String {
         switch self {
-        case .sameDay: "Same day"
-        case .overnight: "Overnight"
-        case .coldMulti: "Two to three days"
+        case .sameDay: kitText("Same day")
+        case .overnight: kitText("Overnight")
+        case .coldMulti: kitText("Two to three days")
         }
     }
 
@@ -115,18 +117,18 @@ public enum DoughFermentation: String, CaseIterable, Sendable {
     /// The last line of the shared text.
     public var line: String {
         switch self {
-        case .sameDay: "Fermentation: same day, about 8 hours"
-        case .overnight: "Fermentation: overnight in the fridge, about 24 hours"
-        case .coldMulti: "Fermentation: in the fridge for two to three days"
+        case .sameDay: kitText("Fermentation: same day, about 8 hours")
+        case .overnight: kitText("Fermentation: overnight in the fridge, about 24 hours")
+        case .coldMulti: kitText("Fermentation: in the fridge for two to three days")
         }
     }
 
     /// The ferment step of a saved recipe.
     public var step: String {
         switch self {
-        case .sameDay: "Cover and leave at room temperature for about 8 hours."
-        case .overnight: "Cover and refrigerate for about 24 hours, then let it come to room temperature."
-        case .coldMulti: "Cover and refrigerate for two to three days, then let it come to room temperature."
+        case .sameDay: kitText("Cover and leave at room temperature for about 8 hours.")
+        case .overnight: kitText("Cover and refrigerate for about 24 hours, then let it come to room temperature.")
+        case .coldMulti: kitText("Cover and refrigerate for two to three days, then let it come to room temperature.")
         }
     }
 }
@@ -136,23 +138,24 @@ public enum DoughFermentation: String, CaseIterable, Sendable {
 /// from the other five builds without a failing test.
 public enum DoughStyles {
 
-    public static let all: [DoughStyle] = [
-        DoughStyle(id: "neapolitan", name: "Neapolitan", isPizza: true,
+    /// Built when read, not stored: a style's name is in the app's language.
+    public static var all: [DoughStyle] { [
+        DoughStyle(id: "neapolitan", name: kitText("Neapolitan"), isPizza: true,
                    hydration: 62, salt: 2.8, oil: 0, sugar: 0, yeast: 0.3,
                    gramsPerSquareInch: 2.2, defaultPieces: 4, defaultDiameter: 12, defaultPieceGrams: 249),
-        DoughStyle(id: "newYork", name: "New York", isPizza: true,
+        DoughStyle(id: "newYork", name: kitText("New York"), isPizza: true,
                    hydration: 62, salt: 2.5, oil: 3, sugar: 2, yeast: 0.5,
                    gramsPerSquareInch: 2.5, defaultPieces: 3, defaultDiameter: 16, defaultPieceGrams: 503),
-        DoughStyle(id: "thinCrispy", name: "Thin and crispy", isPizza: true,
+        DoughStyle(id: "thinCrispy", name: kitText("Thin and crispy"), isPizza: true,
                    hydration: 55, salt: 2, oil: 3, sugar: 1, yeast: 0.6,
                    gramsPerSquareInch: 1.8, defaultPieces: 4, defaultDiameter: 12, defaultPieceGrams: 204),
-        DoughStyle(id: "pan", name: "Pan / Sicilian", isPizza: false,
+        DoughStyle(id: "pan", name: kitText("Pan / Sicilian"), isPizza: false,
                    hydration: 72, salt: 2.2, oil: 4, sugar: 0, yeast: 0.7,
                    gramsPerSquareInch: nil, defaultPieces: 1, defaultDiameter: nil, defaultPieceGrams: 900),
-        DoughStyle(id: "loaf", name: "Sandwich loaf", isPizza: false,
+        DoughStyle(id: "loaf", name: kitText("Sandwich loaf"), isPizza: false,
                    hydration: 65, salt: 2, oil: 3, sugar: 4, yeast: 1,
                    gramsPerSquareInch: nil, defaultPieces: 1, defaultDiameter: nil, defaultPieceGrams: 900),
-    ]
+    ] }
 
     /// Pizza diameters offered, in inches.
     public static let diameters: [Int] = [10, 12, 14, 16, 18]
@@ -167,12 +170,14 @@ public enum DoughStyles {
         public let bake: String
     }
 
-    public static let steps = StepWords(
-        mix: "Mix the flour and water until no dry flour is left, then rest for 20 minutes.",
-        knead: "Add the rest of the ingredients and knead until smooth.",
-        divide: "Divide into {n} pieces and shape each one.",
-        divideOne: "Shape the dough.",
-        bake: "Shape and bake.")
+    public static var steps: StepWords {
+        StepWords(
+            mix: kitText("Mix the flour and water until no dry flour is left, then rest for 20 minutes."),
+            knead: kitText("Add the rest of the ingredients and knead until smooth."),
+            divide: kitText("Divide into {n} pieces and shape each one."),
+            divideOne: kitText("Shape the dough."),
+            bake: kitText("Shape and bake."))
+    }
 
     public static func style(id: String) -> DoughStyle? {
         all.first { $0.id == id }
@@ -295,13 +300,13 @@ public enum DoughFormula {
                      percent: percent, isYeast: isYeast)
         }
         var out = [
-            DoughRow(name: "Flour", ingredient: "bread flour", grams: flour, percent: 100, isYeast: false),
-            row("Water", "water", p.hydration),
-            row("Salt", "salt", p.salt),
+            DoughRow(name: kitText("Flour"), ingredient: "bread flour", grams: flour, percent: 100, isYeast: false),
+            row(kitText("Water"), "water", p.hydration),
+            row(kitText("Salt"), "salt", p.salt),
             row(input.yeastType.name, input.yeastType.ingredient, p.yeast, isYeast: true),
         ]
-        if p.oil > 0 { out.append(row("Olive oil", "olive oil", p.oil)) }
-        if p.sugar > 0 { out.append(row("Sugar", "sugar", p.sugar)) }
+        if p.oil > 0 { out.append(row(kitText("Olive oil"), "olive oil", p.oil)) }
+        if p.sugar > 0 { out.append(row(kitText("Sugar"), "sugar", p.sugar)) }
         return out
     }
 
@@ -326,9 +331,10 @@ public enum DoughFormula {
 
     /// "6 pieces · 425 g each · 2,550 g of dough".
     public static func summary(_ input: DoughInput, unit: DoughUnit) -> String {
-        let noun = input.pieces == 1 ? "piece" : "pieces"
-        return "\(input.pieces) \(noun) · \(amountText(input.pieceGrams, unit: unit, isYeast: false)) each · "
-            + "\(amountText(input.totalGrams, unit: unit, isYeast: false)) of dough"
+        let pieces = kitText("\(input.pieces) pieces")
+        let each = amountText(input.pieceGrams, unit: unit, isYeast: false)
+        let total = amountText(input.totalGrams, unit: unit, isYeast: false)
+        return kitText("\(pieces) · \(each) each · \(total) of dough")
     }
 
     /// The Share/Print text: title, summary, a line per row, the fermentation.
@@ -344,7 +350,8 @@ public enum DoughFormula {
 
     /// "Neapolitan dough, 6 × 425 g", in the person's unit.
     public static func recipeTitle(_ input: DoughInput, unit: DoughUnit) -> String {
-        "\(input.style.name) dough, \(input.pieces) × \(amountText(input.pieceGrams, unit: unit, isYeast: false))"
+        let piece = amountText(input.pieceGrams, unit: unit, isYeast: false)
+        return kitText("\(input.style.name) dough, \(String(input.pieces)) × \(piece)")
     }
 
     /// A saved recipe's ingredient lines: grams always, rounded as the table

@@ -11,19 +11,19 @@ public enum TapeSite: String, CaseIterable, Sendable {
 
     public var label: String {
         switch self {
-        case .neck: "Neck"
-        case .shoulders: "Shoulders"
-        case .chest: "Chest"
-        case .waist: "Waist"
-        case .hips: "Hips"
-        case .leftArm: "Left arm"
-        case .rightArm: "Right arm"
-        case .leftForearm: "Left forearm"
-        case .rightForearm: "Right forearm"
-        case .leftThigh: "Left thigh"
-        case .rightThigh: "Right thigh"
-        case .leftCalf: "Left calf"
-        case .rightCalf: "Right calf"
+        case .neck: kitText("Neck")
+        case .shoulders: kitText("Shoulders")
+        case .chest: kitText("Chest")
+        case .waist: kitText("Waist")
+        case .hips: kitText("Hips")
+        case .leftArm: kitText("Left arm")
+        case .rightArm: kitText("Right arm")
+        case .leftForearm: kitText("Left forearm")
+        case .rightForearm: kitText("Right forearm")
+        case .leftThigh: kitText("Left thigh")
+        case .rightThigh: kitText("Right thigh")
+        case .leftCalf: kitText("Left calf")
+        case .rightCalf: kitText("Right calf")
         }
     }
 

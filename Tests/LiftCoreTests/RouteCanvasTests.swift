@@ -5,6 +5,13 @@ import SwiftUI
 /// The words are LIFT Android's (`RoutePolylineCanvas`), pinned so the three
 /// LIFT builds say the same thing while a route has fewer than two points.
 final class RouteCanvasTests: XCTestCase {
+
+    /// The kit's words are compared in English, byte for byte as every build's
+    /// fixtures hold them, whatever language the Mac running the tests is in.
+    override func setUp() {
+        super.setUp()
+        KitLanguage.pinned = "en"
+    }
     func testTheWordsMatchAndroid() {
         XCTAssertEqual(RouteCanvas.waitingText, "Waiting for GPS…")
         XCTAssertEqual(RouteCanvas.accessibilityName, "Route")

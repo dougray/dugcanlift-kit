@@ -19,7 +19,9 @@ import LiftMapCore
 /// offers its route download on the route card instead; `routeArea`, when
 /// given, adds that offer here too.
 public struct MapsSection: View {
-    static let footer = "Streets are drawn from areas you download. Nothing is sent while you look at a map."
+    static var footer: String {
+        kitText("Streets are drawn from areas you download. Nothing is sent while you look at a map.")
+    }
     /// The radius a new area starts at; the sheet offers the others.
     static let startingKm = StreetAreaPlan.detailChoices[0]
 
@@ -62,50 +64,50 @@ public struct MapsSection: View {
                 }
                 .accessibilityElement(children: .combine)
                 .contextMenu {
-                    Button("Update") {
+                    Button(kitText("Update")) {
                         sheet = SheetRequest(plan: Self.replan(area), name: area.name, mode: .update,
                                              replacing: area.id)
                     }
-                    Button("Delete", role: .destructive) { deleting = area }
+                    Button(kitText("Delete"), role: .destructive) { deleting = area }
                 }
             }
             ForEach(unfinished) { area in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(area.name)
-                        Text("Not finished")
+                        Text(kitText("Not finished"))
                             .font(Theme.detail)
                             .foregroundStyle(Theme.textSecondary)
                     }
                     Spacer()
-                    Button("Try again") { retry(area) }
+                    Button(kitText("Try again")) { retry(area) }
                         .buttonStyle(.borderless)
                 }
                 .contextMenu {
-                    Button("Try again") { retry(area) }
-                    Button("Delete", role: .destructive) { deleting = area }
+                    Button(kitText("Try again")) { retry(area) }
+                    Button(kitText("Delete"), role: .destructive) { deleting = area }
                 }
             }
             if areas.isEmpty && unfinished.isEmpty {
-                Text("No streets downloaded.")
+                Text(kitText("No streets downloaded."))
                     .foregroundStyle(Theme.textSecondary)
             }
             if let here {
-                Button("Download streets around here") { offer(around: here) }
+                Button(kitText("Download streets around here")) { offer(around: here) }
             }
             if let lastRunStart {
-                Button("Download streets around your last run") { offer(around: lastRunStart) }
+                Button(kitText("Download streets around your last run")) { offer(around: lastRunStart) }
             }
             if let routeArea {
-                Button("Download streets for this route") {
-                    sheet = SheetRequest(plan: .forRoute(routeArea), name: "Streets for this route",
+                Button(kitText("Download streets for this route")) {
+                    sheet = SheetRequest(plan: .forRoute(routeArea), name: kitText("Streets for this route"),
                                          mode: .new, replacing: nil)
                 }
             }
         } header: {
             // The presentations hang off the header, one view, rather than the
             // Section, whose modifiers a List hands to every row.
-            Text("Maps")
+            Text(kitText("Maps"))
                 .task {
                     reload()
                     here = await location()
@@ -118,15 +120,15 @@ public struct MapsSection: View {
                         if area != nil, let old = request.replacing { delete(old) } else { reload() }
                     }
                 }
-                .alert(deleting.map { "Delete \($0.name)?" } ?? "",
+                .alert(deleting.map { kitText("Delete \($0.name)?") } ?? "",
                        isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
-                    Button("Delete", role: .destructive) {
+                    Button(kitText("Delete"), role: .destructive) {
                         if let area = deleting { delete(area.id) }
                         deleting = nil
                     }
-                    Button("Cancel", role: .cancel) { deleting = nil }
+                    Button(kitText("Cancel"), role: .cancel) { deleting = nil }
                 } message: {
-                    Text("You can download it again later.")
+                    Text(kitText("You can download it again later."))
                 }
         } footer: {
             Text(Self.footer)
@@ -159,7 +161,7 @@ public struct MapsSection: View {
     /// "Streets around 39.74, -104.99", as Nomad Pocket names its areas. No
     /// place name: finding one would be a request.
     static func name(around point: (Double, Double)) -> String {
-        "Streets around " + String(format: "%.2f, %.2f", point.0, point.1)
+        kitText("Streets around \(String(format: "%.2f, %.2f", point.0, point.1))")
     }
 
     /// "24.8 MB · Nov 10, 2026".

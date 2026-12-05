@@ -7,6 +7,13 @@ import LiftMapCore
 /// rules in it that decide what is downloaded again.
 final class MapsSectionTests: XCTestCase {
 
+    /// The kit's words are compared in English, byte for byte as every build's
+    /// fixtures hold them, whatever language the Mac running the tests is in.
+    override func setUp() {
+        super.setUp()
+        KitLanguage.pinned = "en"
+    }
+
     private func area(from plan: StreetAreaPlan) -> StreetArea {
         StreetArea(id: UUID(), name: "x", detail: plan.detail, detailKm: plan.detailKm,
                    downloadedAt: Date(), bytes: 0)

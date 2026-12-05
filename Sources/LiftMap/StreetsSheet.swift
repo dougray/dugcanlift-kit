@@ -25,9 +25,9 @@ public struct StreetsSheet: View {
         case failed
     }
 
-    static let source = "OpenStreetMap data from OpenFreeMap"
-    static let serverLearns = "OpenFreeMap learns which area you asked for, once."
-    static let failure = "Couldn't finish. Try again to pick up where it stopped."
+    static var source: String { kitText("OpenStreetMap data from OpenFreeMap") }
+    static var serverLearns: String { kitText("OpenFreeMap learns which area you asked for, once.") }
+    static var failure: String { kitText("Couldn't finish. Try again to pick up where it stopped.") }
 
     let name: String
     let store: StreetStore
@@ -70,7 +70,7 @@ public struct StreetsSheet: View {
 
     /// "About 40 MB".
     static func sizeText(bytes: Int) -> String {
-        "About " + ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+        kitText("About \(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))")
     }
 
     private var isDownloading: Bool {
@@ -87,9 +87,9 @@ public struct StreetsSheet: View {
                 Section {
                     Text(name)
                     if showsRadius {
-                        Picker("Streets within", selection: radius) {
+                        Picker(kitText("Streets within"), selection: radius) {
                             ForEach(StreetAreaPlan.detailChoices, id: \.self) { km in
-                                Text("\(km) km").tag(km)
+                                Text(verbatim: "\(km) km").tag(km)
                             }
                         }
                         .disabled(isDownloading)
@@ -109,27 +109,27 @@ public struct StreetsSheet: View {
                 case .downloading(let done, let total):
                     Section {
                         ProgressView(value: Double(done), total: Double(max(total, 1))) {
-                            Text("Downloading streets")
+                            Text(kitText("Downloading streets"))
                         }
                         .tint(Theme.accent)
                     }
                 case .failed:
                     Section {
                         Text(Self.failure)
-                        Button("Try again") { start() }
+                        Button(kitText("Try again")) { start() }
                     }
                 }
             }
-            .navigationTitle("Download streets")
+            .navigationTitle(kitText("Download streets"))
             .navigationBarTitleDisplayModeInline()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { cancel() }
+                    Button(kitText("Cancel")) { cancel() }
                         .disabled(cancelling)
                 }
                 if phase == .ready {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Download") { start() }
+                        Button(kitText("Download")) { start() }
                     }
                 }
             }

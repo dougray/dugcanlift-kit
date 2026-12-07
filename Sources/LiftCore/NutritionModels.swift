@@ -7,7 +7,12 @@ public enum MealType: String, Codable, CaseIterable, Identifiable {
     public var id: String { rawValue }
 
     public var displayName: String {
-        rawValue.prefix(1).uppercased() + rawValue.dropFirst()
+        switch self {
+        case .breakfast: kitText("Breakfast")
+        case .lunch: kitText("Lunch")
+        case .dinner: kitText("Dinner")
+        case .snack: kitText("Snack")
+        }
     }
 
     /// Best guess at which meal a given time of day belongs to.

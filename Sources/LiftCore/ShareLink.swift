@@ -119,18 +119,24 @@ public struct WireDay: Codable {
     /// unless its length matches `f`'s, because a misaligned `fe` would pin
     /// sodium on the wrong food.
     public let fe: [WireNutrientDetails?]?
+    /// Tape measurements (1.22.0): `TapeSite.wireCode` to inches. Absent is not
+    /// measured. On decode a `tm` that is not an object reads as nil, and an
+    /// unknown code or a value that is not a finite number above 0 is dropped;
+    /// nothing left is nil.
+    public let tm: [String: Double]?
 
     // Listed in the order LIFT web writes a day's keys where the older keys
     // allow it. `JSONEncoder` may still emit them in any order; key order
     // carries no meaning in this format.
     private enum CodingKeys: String, CodingKey {
-        case k, n, fo, bw, st, w, ft, fx, f, fe, o
+        case k, n, fo, bw, st, w, ft, fx, f, fe, o, tm
     }
 
     public init(k: Int, n: String?, fo: String?, bw: Double?, st: Int?,
                 w: [WireWorkoutEntry]?, ft: [Double]?, f: [[Double]]?,
                 o: [WireOutdoorActivity]? = nil,
-                fx: WireNutrientTotals? = nil, fe: [WireNutrientDetails?]? = nil) {
+                fx: WireNutrientTotals? = nil, fe: [WireNutrientDetails?]? = nil,
+                tm: [String: Double]? = nil) {
         self.k = k
         self.n = n
         self.fo = fo
@@ -142,6 +148,7 @@ public struct WireDay: Codable {
         self.o = o
         self.fx = fx
         self.fe = fe
+        self.tm = tm
     }
 
     /// Hand-written for the same reason as `ShareLinkPayload`'s: a malformed
@@ -170,6 +177,28 @@ public struct WireDay: Codable {
         } else {
             fe = nil
         }
+        tm = Self.tape(try? container.decodeIfPresent([String: LenientNumber].self, forKey: .tm))
+    }
+
+    /// Known codes with finite values above 0; nothing left is nil.
+    private static func tape(_ raw: [String: LenientNumber]??) -> [String: Double]? {
+        guard let raw = raw ?? nil else { return nil }
+        var out: [String: Double] = [:]
+        for (code, value) in raw {
+            guard TapeSite(wireCode: code) != nil, let v = value.value, v.isFinite, v > 0 else { continue }
+            out[code] = v
+        }
+        return out.isEmpty ? nil : out
+    }
+
+    /// A number, or nil for anything else, so one bad entry cannot fail the object.
+    private struct LenientNumber: Decodable {
+        let value: Double?
+        init(from decoder: Decoder) throws {
+            let c = try decoder.singleValueContainer()
+            if (try? c.decode(Bool.self)) != nil { value = nil; return }
+            value = try? c.decode(Double.self)
+        }
     }
 
     /// Synthesized encoding would do this too; written out so the omission of a
@@ -187,6 +216,7 @@ public struct WireDay: Codable {
         try container.encodeIfPresent(f, forKey: .f)
         try container.encodeIfPresent(fe, forKey: .fe)
         try container.encodeIfPresent(o, forKey: .o)
+        try container.encodeIfPresent(tm, forKey: .tm)
     }
 }
 

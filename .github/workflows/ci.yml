@@ -16,8 +16,10 @@ permissions:
 jobs:
   test:
     name: swift test
-    # macos-26 ships Xcode 26.6, matching local. The package's tests run on
-    # the macOS host; no simulator and no signing involved.
+    # macos-26 ships Xcode 26.6. The package's tests run on the macOS host;
+    # a last step builds LiftMap for the iOS Simulator SDK (a build only, no
+    # simulator is booted), which ad-hoc signs the resource bundles as an app
+    # build would. No signing identity is involved.
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -29,8 +31,26 @@ jobs:
       # The trailing swift-testing line reads "0 tests in 0 suites" because
       # every test here is XCTest; the real count is the "Executed N tests"
       # line above it. Fail on the exit code, not on that summary.
+      # GRDB's SQLiteCustom submodule is cloned from GitHub on every resolve,
+      # and one failed clone failed the job. Keep the checkouts for this exact
+      # Package.resolved; no restore-keys, so a changed pin resolves fresh.
+      - name: Cache package checkouts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .build/repositories
+            .build/checkouts
+            .build/workspace-state.json
+          key: spm-${{ runner.os }}-${{ hashFiles('Package.resolved') }}
+
       - name: Unit tests
         run: swift test
+
+      # LiftMap's MapLibre code is iOS only (the dependency carries an iOS
+      # platform condition), so swift test on the Mac never compiles it. This
+      # does, and it signs the resource bundles the way an app build will.
+      - name: LiftMap builds for iOS
+        run: xcodebuild -scheme LiftMap -destination 'generic/platform=iOS Simulator' build
 
   data:
     name: Road Food data
@@ -51,6 +71,30 @@ jobs:
       # not the hash.
       - name: Validate road-food.json
         run: node data/validate-road-food.mjs
+
+      # The case table all four ingredient parsers are tested against, and the
+      # checksum the other three repos pin their copies to.
+      - name: Validate ingredient-lines.json
+        run: node data/validate-ingredient-lines.mjs
+
+      # The Dough tool's table and cases, and the recipe and shopping-list
+      # Share/Print texts: the fixtures every build's port is tested against,
+      # checked against the reference rules and the checksums the other repos pin.
+      - name: Validate dough and Cook text fixtures
+        run: |
+          node data/validate-dough-cases.mjs
+          node data/validate-text-cases.mjs
+          node data/validate-plan-day-totals.mjs
+          node data/validate-aisles-cases.mjs
+          node data/validate-fill-week-cases.mjs
+          node data/validate-copy-name-cases.mjs
+          node data/validate-warmup-cases.mjs
+          node data/validate-deload-cases.mjs
+          node data/validate-personal-bests-cases.mjs
+          node data/validate-effort-cases.mjs
+          node data/validate-splits.mjs
+          node data/validate-tape-sites.mjs
+          node --test data/dough-reference.test.mjs
 
       # recipes.json is derived from LiftReference's recipes.db for the builds
       # that cannot open SQLite; a rebuilt database without a re-export fails here.
@@ -75,3 +119,18 @@ jobs:
       # Spelling out the files works on both, and is what data/README.md says.
       - name: Data unit tests
         run: node --test data/*.test.mjs
+
+      # The street styles and the web map module both web apps copy, and the
+      # checksum every app pins its copy of map/ to.
+      - name: Map tests
+        run: node --test map/*.test.mjs map/web/*.test.mjs
+
+      # The Cook rules both web apps copy (aisles, Cook mode, tags), and the
+      # checksum every app pins its copy of cook/web/ to.
+      - name: Cook web tests
+        run: node --test cook/web/*.test.mjs
+
+      # Photo import's shared files: the preparation numbers and vectors, the
+      # pictures, the web reader, and the checksum the copies pin.
+      - name: Photo import tests
+        run: node --test ocr/*.test.mjs ocr/web/*.test.mjs

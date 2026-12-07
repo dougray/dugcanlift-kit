@@ -37,8 +37,10 @@ One product per barcode, read the way every LIFT build reads a scan:
    zeros, or a GS1 check digit that fails. 9 to 11 digits are accepted as a
    GTIN whose leading zeros USDA's source already dropped; left-padding with
    zeros changes no check digit, so this needs no guess. An 8-digit code is
-   EAN-8, as LIFT reads a typed one: only the scanner knows a UPC-E, and the
-   report counts the 8-digit codes that would have passed as one.
+   EAN-8, as LIFT reads a typed one. One that fails as EAN-8 but is valid as
+   UPC-E has only that reading, so it is stored under its UPC-A expansion,
+   which is what a scanner that knows it read a UPC-E looks up. One valid as
+   both stays EAN-8. The report counts each kind.
 2. **Leading zeros are stripped**, so UPC-A, EAN-13 and GTIN-14 spellings of a
    product are one integer key.
 3. **The newest record speaks for a code** (available date, then modified
@@ -157,7 +159,7 @@ def check_digit_ok(digits: str) -> bool:
 
 
 def expand_upce(code: str) -> str | None:
-    """UPC-E to UPC-A, as LIFT iPhone's `Barcode.expandUPCE`. Report only."""
+    """UPC-E to UPC-A, as LIFT iPhone's `Barcode.expandUPCE`."""
     if len(code) != 8 or code[0] not in "01":
         return None
     ns, m, check = code[0], code[1:7], code[7]
@@ -323,6 +325,12 @@ def stage(source: Source, work: sqlite3.Connection, counts: dict) -> None:
                 continue
             counts["records"] += 1
             code, problem = read_code(r["gtin_upc"])
+            raw = "".join(ch for ch in r["gtin_upc"] or "" if ch in "0123456789")
+            if problem == "check" and len(raw) == 8:
+                full = expand_upce(raw)
+                if full and check_digit_ok(full):
+                    counts["upceOnly"] += 1
+                    code, problem = full.lstrip("0"), None
             if problem == "none":
                 counts["noCode"] += 1
                 continue
@@ -330,16 +338,10 @@ def stage(source: Source, work: sqlite3.Connection, counts: dict) -> None:
                 counts["badCode"] += 1
                 if problem == "zeros":
                     counts["allZeros"] += 1
-                raw = "".join(ch for ch in r["gtin_upc"] if ch in "0123456789")
-                if problem == "check" and len(raw) == 8:
-                    full = expand_upce(raw)
-                    if full and check_digit_ok(full):
-                        counts["upceOnly"] += 1
                 continue
-            raw = "".join(ch for ch in r["gtin_upc"] if ch in "0123456789")
             if 9 <= len(raw) <= 11:
                 counts["shortCodes"] += 1
-            if len(raw) == 8:
+            if len(raw) == 8 and check_digit_ok(raw):
                 full = expand_upce(raw)
                 if full and check_digit_ok(full):
                     counts["eanAndUpce"] += 1
@@ -544,9 +546,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  dropped codes: {c['discontinued']:,} discontinued, {c['missingMacro']:,} missing a core macro, "
           f"{c['noName']:,} with no name")
     print(f"  dropped records: {c['noCode']:,} with no code, {c['badCode']:,} with a code no scan could give "
-          f"({c['allZeros']:,} all zeros, {c['upceOnly']:,} valid only as UPC-E), "
+          f"({c['allZeros']:,} all zeros), "
           f"{c['superseded']:,} superseded by a newer record")
-    print(f"  kept, worth a look: {c['shortCodes']:,} codes of 9-11 digits, "
+    print(f"  kept, worth a look: {c['upceOnly']:,} UPC-E only codes stored as UPC-A, "
+          f"{c['shortCodes']:,} codes of 9-11 digits, "
           f"{c['eanAndUpce']:,} 8-digit codes valid as both EAN-8 and UPC-E, "
           f"{c['otherServingUnit']:,} servings in neither g nor ml")
     print(f"  {m['db']['file']}: {m['db']['bytes']:,} bytes; {m['gz']['file']}: {m['gz']['bytes']:,} bytes")

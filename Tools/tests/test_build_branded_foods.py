@@ -108,8 +108,9 @@ class ReadingABarcode(unittest.TestCase):
         self.assertEqual(bbf.read_code("36000291453"), (None, "check"))
         self.assertEqual(bbf.read_code("1234565"), (None, "length"))
 
-    def test_eight_digits_are_ean_8_only(self):
+    def test_a_typed_eight_digit_code_is_ean_8_only(self):
         # 06543226 is a valid UPC-E (the fixture says so) but not a valid EAN-8.
+        # The build, which has no typed/scanned distinction, stores it expanded.
         self.assertEqual(bbf.read_code("06543226"), (None, "check"))
         self.assertEqual(bbf.read_code("73513537"), ("73513537", None))
 
@@ -182,7 +183,7 @@ class TheSampleBuild(unittest.TestCase):
             "license": "CC0 1.0 Universal (public domain)",
             "released": "2026-04-30",
             "release": "branded-foods-2026-04.1",
-            "products": "9",
+            "products": "10",
         })
 
     def test_the_file_identifies_itself(self):
@@ -216,9 +217,13 @@ class TheSampleBuild(unittest.TestCase):
         self.assertEqual(self.search("hearth mix"), [70000000027])
 
     def test_search_never_finds_a_dropped_product(self):
-        for query in ("crackers", "mystery", "chips", "chocolate", "soup", "bread", "gum", "tea"):
+        for query in ("crackers", "mystery", "chips", "chocolate", "soup", "bread", "tea"):
             with self.subTest(query):
                 self.assertEqual(self.search(query), [])
+
+    def test_a_upce_only_code_is_found_as_the_scanner_expands_it(self):
+        row = self.db.execute("SELECT COUNT(*) FROM products WHERE code = 65200004326").fetchone()
+        self.assertEqual(row[0], 1)
 
     def test_search_has_no_relevance_to_offer(self):
         # detail=none stores no term frequencies, so bm25 is 0 for every hit:

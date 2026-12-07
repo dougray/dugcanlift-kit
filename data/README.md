@@ -577,8 +577,9 @@ python3 -I Tools/build_branded_foods.py ~/Downloads/fdc/FoodData_Central_branded
 The zip is read in place, never unpacked (3.1 GB if it were). Output goes to
 `.build/branded-foods/`; the summary it prints is the drop report, which is the
 part to read: discontinued codes, codes missing a core macro, codes no scan
-could give (and how many of those are all zeros, or valid only as a UPC-E),
-and records superseded by a newer one. The same input and the same SQLite give
+could give (and how many of those are all zeros), and records superseded by a
+newer one. An 8-digit code valid only as a UPC-E is kept, under its UPC-A
+expansion, and counted. The same input and the same SQLite give
 the same bytes; another SQLite may not, so the manifest's `rowsSha256` digests
 the rows themselves.
 

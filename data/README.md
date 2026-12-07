@@ -557,7 +557,7 @@ names, in one SQLite file built from USDA FoodData Central's branded foods
 | `Tools/tests/` | Its tests, against `fdc-branded-sample/`: four CSVs in USDA's layout and `expected.json`, all written by hand. |
 | `data/barcodes.json` | The barcode fixture every LIFT build reads codes against. Copied byte for byte from lift-ios, where it was written by hand; never generated. |
 | `data/barcodes.sha256` | Its sha256, one bare line, pinned by each copy. |
-| `data/branded-foods.json` | The manifest of the current release. Arrives with the first real build. |
+| `data/branded-foods.json` | The manifest of the current release, as the builder wrote it. Never edited by hand. |
 
 **The database is never committed** -- not here, not in an app repo. It is a
 release asset of this repository, tagged `branded-foods-<YYYY-MM>.<n>`, which
@@ -583,7 +583,7 @@ expansion, and counted. The same input and the same SQLite give
 the same bytes; another SQLite may not, so the manifest's `rowsSha256` digests
 the rows themselves.
 
-## Refresh (April and December, when USDA republishes)
+## Refresh (each time USDA republishes, about twice a year)
 
 1. Download USDA's branded-food CSV zip from fdc.nal.usda.gov into an empty
    directory of its own.

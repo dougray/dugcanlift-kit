@@ -31,12 +31,17 @@ public enum CookFormat {
             .joined(separator: " + ")
     }
 
+    /// "Today", "Tomorrow", or the weekday, in the kit's language. It heads a
+    /// card or a row, so it starts with a capital there as "Today" does:
+    /// Spanish writes "martes" only mid-sentence.
     public static func dayLabel(_ date: Date) -> String {
         if Calendar.current.isDateInToday(date) { return kitText("Today") }
         if Calendar.current.isDateInTomorrow(date) { return kitText("Tomorrow") }
         let f = DateFormatter()
+        f.locale = KitLanguage.locale(for: KitLanguage.localization)
         f.dateFormat = "EEEE"
-        return f.string(from: date)
+        let weekday = f.string(from: date)
+        return weekday.prefix(1).uppercased(with: f.locale) + weekday.dropFirst()
     }
 
     /// Day-key overload, for the screens that hold local `yyyy-MM-dd` keys

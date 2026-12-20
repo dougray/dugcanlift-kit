@@ -112,6 +112,16 @@ final class LocalizationTests: XCTestCase {
         ])
     }
 
+    /// A weekday heads a day card, so it is capitalized like "Hoy" beside it.
+    /// Dates only, so no compiled catalog is needed.
+    func testAWeekdayHeadingStartsWithACapital() throws {
+        let tuesday = try XCTUnwrap(DayKey.date(from: "2001-01-02"))
+        KitLanguage.pinned = "es"
+        XCTAssertEqual(CookFormat.dayLabel(tuesday), "Martes")
+        KitLanguage.pinned = "en"
+        XCTAssertEqual(CookFormat.dayLabel(tuesday), "Tuesday")
+    }
+
     func testSpanishPluralsAndPlainWords() throws {
         try XCTSkipUnless(KitLanguage.liftCoreHasSpanish, "swift test on this toolchain does not compile String Catalogs")
         KitLanguage.pinned = "es"
